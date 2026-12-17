@@ -33,3 +33,4 @@ The demo loads its sample data the first time it is opened. Changes are kept in 
 ## Files
 
 - `cash-control.html`: the app with the fictional demo data.
+- `cash-control-guide.pdf`: English user guide, with screenshots of the fictional demo.
