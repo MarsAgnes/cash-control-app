@@ -1,0 +1,2104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cash Control</title>
+<style>
+:root{color-scheme:light;--ink:#142b2a;--muted:#536763;--line:#dbe4df;--paper:#f3f6f2;--white:#fff;--dark:#142e2b;--accent:#23664e;--soft:#e2efdf;--error:#9f302a}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #6db18e;outline-offset:2px}
+header{background:var(--dark);color:white}.top{max-width:1260px;margin:auto;display:flex;align-items:center;gap:16px;padding:18px 30px}.mark{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#d7ecda;color:var(--dark);font-size:20px;font-weight:850}.brand{font-weight:750;letter-spacing:.02em}.brand small{display:block;font-size:12px;font-weight:500;color:#bed3c9}.nav{margin-left:auto;display:flex;gap:5px}.nav button{background:transparent;color:#e3eee9;border:0;padding:9px 13px;border-radius:9px;font-weight:650;white-space:nowrap}.nav button[aria-current="page"]{background:#34534a;color:white}
+main{max-width:1260px;margin:auto;padding:36px 30px 50px}.intro{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:23px}h1,h2,p{margin:0}h1{font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-.055em}h2{font-size:19px;letter-spacing:-.025em}.intro p{margin-top:8px;color:var(--muted)}.button{border:1px solid var(--line);background:var(--white);color:var(--ink);border-radius:9px;font-weight:650;padding:8px 13px}.primary{border-color:var(--accent);background:var(--accent);color:white}.button:hover{filter:brightness(.96)}
+.layout{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(260px,1fr);align-items:start;gap:22px}.stack{display:grid;gap:15px}.panel{border:1px solid var(--line);background:var(--white);border-radius:14px;padding:19px 21px}.panel h2{margin-bottom:11px}.panelHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:11px}.panelHead h2{margin:0}.fieldGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{font-size:13px;font-weight:660;display:grid;gap:5px}.field span{color:var(--muted);font-weight:500}.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid #cbd8d1;border-radius:8px;padding:8px 10px;background:#fcfdfb;color:var(--ink);font-weight:500}.field textarea{resize:vertical;min-height:62px}.number{font-variant-numeric:tabular-nums}.check{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);font-weight:600;margin:12px 0 0}.check input{accent-color:var(--accent)}
+.entry{display:grid;grid-template-columns:minmax(110px,1.5fr) minmax(90px,1fr) 34px;align-items:end;gap:8px;margin-bottom:8px}.entry .remove{padding:8px 0;color:var(--muted)}.empty{color:var(--muted);font-size:13px}.result{background:var(--dark);color:white;border-color:var(--dark)}.result h2{color:#e5f1e8;margin:0}.result strong{font-size:clamp(29px,4vw,44px);font-weight:760;letter-spacing:-.055em;display:block;overflow-wrap:anywhere;margin:2px 0 12px}.result dl,.recon dl{margin:0;display:grid;gap:7px}.result dl div,.recon dl div{display:flex;justify-content:space-between;gap:12px}.result dl div{border-top:1px solid #416059;padding-top:7px;color:#e1eee8}.result dt,.recon dt{font-size:13px}dd{margin:0;font-weight:700;text-align:right}.recon p{color:var(--muted);font-size:13px;margin-top:10px}.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.message{min-height:22px;font-size:13px;color:var(--accent);font-weight:650}.message.error{color:var(--error)}.aside{position:sticky;top:16px}.hidden,[hidden]{display:none!important}.tableWrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:12px;text-align:left;border-bottom:1px solid var(--line)}thead{color:var(--muted);font-size:13px}tbody tr:last-child td{border-bottom:0}.historyFilters{display:flex;align-items:end;gap:12px;margin-bottom:14px}.historyFilters .field{width:182px}.tag{border-radius:50px;background:var(--soft);padding:4px 8px;font-size:12px;color:#29483e}.historyNote{margin:8px 0 0}.demoNote{margin-top:16px}
+@media(max-width:800px){.top{padding:13px 16px;gap:9px}main{padding:24px 15px}.layout{grid-template-columns:1fr}.aside{position:static;grid-row:1}.intro{align-items:start}.panel{padding:16px}.nav button{padding:7px 8px}.brand small{display:none}}
+@media(max-width:420px){.top .mark{display:none}.intro{flex-wrap:wrap}.entry{grid-template-columns:minmax(100px,1fr) minmax(80px,.85fr) 30px}}
+.storeBar,.historyFilters{flex-wrap:wrap}.storeBar{display:flex;align-items:end;gap:10px;margin-bottom:13px}.storeBar .field{flex:1}.monthly{margin-bottom:16px}.monthly h2{margin-bottom:6px}.monthly th,.monthly td{padding:8px 12px}.monthly td small{color:var(--muted);display:block}.monthly td:not(:first-child),.monthly th:not(:first-child){text-align:right}.monthly caption{text-align:left;color:var(--muted);font-size:13px;padding-bottom:6px}dialog{width:min(420px,calc(100% - 32px));border:1px solid var(--line);border-radius:14px;padding:23px;color:var(--ink);box-shadow:0 15px 50px #162e2b40}dialog::backdrop{background:#10262288}dialog form{display:grid;gap:14px}dialog .actions{justify-content:flex-end}
+.report-tools{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:16px}
+.report-sheet section{margin-top:20px}
+.report-sheet table{width:100%}
+.report-sheet th,.report-sheet td{padding:6px 8px}
+.report-sheet td:not(:first-child){vertical-align:top}
+.report-sheet td{overflow-wrap:anywhere}
+.report-sheet .report-money{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+  body:has(#report-view:not([hidden])){background:#fff;color:#151515}
+  body:has(#report-view:not([hidden])) > :not(main),
+  body:has(#report-view:not([hidden])) main > :not(#report-view),
+  #report-view .report-tools{display:none!important}
+  body:has(#report-view:not([hidden])) main{margin:0;padding:0;width:auto;max-width:none}
+  #report-sheet{font:9pt/1.3 Arial,sans-serif}
+  #report-sheet h1{font-size:22pt}
+  #report-sheet h2{font-size:13pt;break-after:avoid}
+  #report-sheet h3{font-size:10pt;break-after:avoid}
+  #report-sheet section{margin-top:9pt}
+  #report-sheet .report-detail-columns{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12pt;
+    align-items:start;
+  }
+  #report-sheet .report-detail-columns h3{margin-top:0}
+  #report-sheet .report-detail-columns table{white-space:normal}
+  #report-sheet .report-break{break-before:page;margin-top:0}
+  #report-sheet .tableWrap{overflow:visible}
+  #report-sheet table{min-width:0;font-size:8pt}
+  #report-sheet thead{display:table-header-group}
+  #report-sheet th,#report-sheet td{padding:3pt 4pt;border-bottom:1px solid #ccc}
+  #report-sheet tr{break-inside:avoid}
+}
+s{text-decoration:line-through;text-decoration-thickness:1px}
+.report-void-status{font-size:.95em;overflow-wrap:anywhere}
+#edition-banner,.report-edition{font-weight:750;background:#ffefb8;border:1px solid #78551a;padding:9px 12px;color:#38290b}
+#edition-banner{margin:0;text-align:center}
+.release-footer{text-align:center;font-size:.85rem;padding:12px;color:#4b5857}
+.report-footer{font-size:.85em;border-top:1px solid #ccc;padding-top:7px;margin-top:14px;break-inside:avoid}
+#first-use{margin-bottom:16px}
+#first-accounts{display:block;width:100%;max-width:24rem}
+@media print{.report-edition{border:2px solid #333}}
+
+.top .mark{flex:0 0 40px}
+.top .brand{flex:none;max-width:min(24rem,72vw);overflow-wrap:anywhere}
+.top .brand small[hidden]{display:none}
+.top .nav{min-width:0;flex:1 1 0;flex-wrap:wrap;justify-content:flex-end}
+.top .nav button{padding-inline:9px}
+@media(max-width:980px){.top{flex-wrap:wrap}.top .nav{flex-basis:100%;justify-content:flex-start;margin-left:0}}
+
+#delete-day-dialog{
+  width:min(640px,calc(100% - 32px));
+  color-scheme:only light;
+  background:#fff;
+  color:#142b2a;
+}
+#delete-day-dialog::backdrop{background:#142e2b66}
+#delete-day-dialog input,#delete-day-dialog select{background:#f7faf8;color:#142b2a}
+#delete-day-summary{max-height:36vh;overflow:auto}
+#delete-day-summary p{margin:0 0 5px}
+#delete-day-summary ul{margin:4px 0;padding-left:22px}
+#delete-day-dialog .danger{background:#9d312b;color:white}
+#delete-day-dialog .danger:disabled{opacity:.48}
+#delete-day-dialog .delete-day-warning,#delete-day-dialog #delete-day-error{
+  background:#fff0ec;
+  color:#75231d;
+  border:1px solid #edc3b9;
+  border-left:4px solid #a54137;
+  border-radius:8px;
+  padding:8px 12px;
+  font-weight:700;
+}
+#previous-invoice, #previous-wholesale{
+  display:block;
+  margin-top:5px;
+  color:var(--muted);
+  font-size:.75rem;
+  overflow-wrap:anywhere;
+}
+#history-table .history-deposit-button{
+  width:100%;
+  min-width:8rem;
+  padding:5px 4px;
+  border:1px solid var(--line);
+  border-radius:6px;
+  background:var(--white);
+  color:var(--ink);
+  text-align:left;
+  cursor:pointer;
+  font:inherit;
+  font-variant-numeric:tabular-nums;
+}
+#history-table .history-deposit-button::after{content:'✎';margin-left:4px;color:var(--accent)}
+#history-table .history-deposit-button:is(:hover,:focus-visible){text-decoration:underline;border-color:var(--accent)}
+#history-table .history-deposit-input{
+  box-sizing:border-box;
+  width:100%;
+  min-width:8rem;
+  padding:5px 4px;
+  border:1px solid var(--accent);
+  border-radius:6px;
+  background:var(--white);
+  color:var(--ink);
+  font:inherit;
+}
+#history-table .history-deposit-error{margin-top:4px;max-width:13rem;white-space:normal;color:var(--error);font-size:12px}
+</style>
+</head>
+<body>
+<header><div class="top">
+<div class="mark" id="brand-mark" aria-hidden="true">C</div><div class="brand"><span id="brand-name">Cash Control</span><small id="brand-subtitle" hidden>Cash Control</small></div>
+<nav class="nav" aria-label="Main navigation">
+<button type="button" id="nav-close" aria-current="page">Daily Closing</button>
+<button type="button" id="nav-history">History</button>
+<button type="button" id="nav-loans">Loans</button>
+<button type="button" id="backups">Backups</button><button type="button" id="nav-report">Monthly Report</button>
+<button type="button" id="nav-employees">Employees</button>
+<button type="button" id="nav-review">Review Employees</button>
+<button type="button" id="nav-config">Settings</button>
+</nav>
+</div></header>
+
+<p id="edition-banner">FICTIONAL DATA · For demonstration only</p>
+<main>
+<section id="first-use" class="panel" hidden aria-labelledby="first-title">
+<h2 id="first-title">First use</h2>
+<p>Use Chrome on a computer. Backups are saved to Downloads, depending on your Chrome settings.</p>
+<form id="first-form">
+<div class="fieldGrid">
+<label class="field">Business name<input id="first-business" placeholder="Your store name" maxlength="100" required></label>
+<label class="field">First store<input id="first-store" value="Santo Domingo" maxlength="60" required></label>
+<label class="field">Province<input id="first-province" value="Santo Domingo" maxlength="60" required></label>
+</div>
+<label class="field">Bank accounts (one per line)<textarea id="first-accounts" rows="5" maxlength="500" required>BHD
+Banreservas
+Popular A
+Popular B
+Popular C</textarea></label>
+<p>Choose a folder you can find easily, for example Documents.</p>
+<button class="button primary" type="submit" id="first-create">Choose location and create data file</button>
+<p id="first-status" role="status"></p>
+</form>
+</section>
+<section class="panel" aria-label="Data protection"><h2>Start · Data protection</h2><p id="disk-message" role="status"></p><p id="last-backup"></p><p id="late-backup" role="alert">A recent backup is missing. Check your downloads.</p><p id="safari-note" hidden>We recommend Chrome for daily use because it can save directly to a file on your Mac.</p><div class="actions"><button class="button" id="disk-connect">Open data file</button><button class="button" id="disk-create">Create data file</button><button class="button" id="recover-backup">Restore backup</button><button class="button" id="use-browser">Use browser with backups</button></div></section>
+<section id="close-view" aria-labelledby="close-title">
+<div class="intro"><div><h1 id="close-title">Daily Closing</h1><p id="closing-date"></p></div><button class="button" type="button" id="new-close">New closing</button></div>
+<div class="actions"><button class="button" id="review-toggle" type="button" hidden>Flag for review</button><p id="close-review-note"></p></div>
+<form id="closing-form" class="layout">
+<div class="stack">
+<section class="panel">
+<h2>Day details</h2>
+<div class="storeBar">
+<label class="field">Store<select id="store" required></select></label>
+<button class="button" id="add-store" type="button">Add store</button>
+</div>
+<div class="fieldGrid">
+<label class="field">Date<input id="date" type="date" required></label>
+<label class="field">Total sales (RD$)<input id="sales" class="number activity" inputmode="decimal" placeholder="0.00" maxlength="16"></label>
+<div class="invoice-field">
+      <label class="field">Last invoice of the day<input id="invoice" class="activity" maxlength="60" placeholder="e.g. 306" aria-describedby="previous-invoice"></label>
+      <small id="previous-invoice" aria-live="polite">Last invoice: no earlier records</small>
+    </div>
+<div class="invoice-field">
+      <label class="field">Wholesale <span>(optional)</span><input id="wholesale" class="activity" maxlength="60" aria-describedby="previous-wholesale"></label>
+      <small id="previous-wholesale" aria-live="polite">Last wholesale invoice: no earlier records</small>
+    </div>
+</div>
+<label class="check"><input id="inactive" type="checkbox"> No activity</label>
+</section>
+<section class="panel">
+<div class="panelHead"><h2>Expenses</h2><button class="button activity" id="add-expense" type="button">Add expense</button></div>
+<div id="expenses"></div><p id="no-expenses" class="empty">No expenses recorded.</p>
+</section>
+<section class="panel">
+<div class="panelHead"><h2>Customer transfers</h2><button class="button activity" id="add-transfer" type="button">Add transfer</button></div>
+<div id="transfers"></div><p id="no-transfers" class="empty">No transfers recorded.</p>
+</section>
+<section class="panel"><div class="fieldGrid">
+<label class="field">Deposit made (RD$)<input id="deposit" class="number activity" inputmode="decimal" placeholder="0.00" maxlength="16"></label>
+<label class="field">Notes<textarea id="notes" maxlength="500" rows="2"></textarea></label>
+</div></section>
+<div class="actions"><button class="button primary" type="submit">Save closing</button><span id="form-status" class="message" aria-live="polite"></span></div>
+</div>
+<aside class="stack aside" aria-label="Closing summary">
+<section class="panel result"><h2>Calculated cash</h2><strong id="cash" class="number" aria-live="polite"></strong><dl>
+<div><dt>Total sales</dt><dd id="sum-sales" class="number"></dd></div>
+<div><dt>Expenses</dt><dd id="sum-expenses" class="number"></dd></div>
+<div><dt>Employee loans</dt><dd id="cash-loans"></dd></div><div><dt>Transfers</dt><dd id="sum-transfers" class="number"></dd></div>
+</dl></section>
+<section class="panel recon"><h2>Deposit</h2><dl>
+<div><dt>Deposit made</dt><dd id="sum-deposit" class="number"></dd></div>
+<div><dt>Deposit minus cash</dt><dd id="difference" class="number"></dd></div>
+</dl><p id="deposit-hint"></p></section>
+</aside>
+</form>
+</section>
+
+<section id="history-view" hidden aria-labelledby="history-title">
+<div class="intro"><div><h1 id="history-title">History</h1><p>View and edit saved closings.</p></div><div class="actions">
+  <button class="button" type="button" id="history-delete-day" disabled>Delete a day</button>
+  <button class="button primary" type="button" id="history-new">New closing</button>
+</div></div>
+<p id="delete-day-status" role="status"></p>
+<section class="panel monthly" aria-labelledby="monthly-title">
+<div class="panelHead"><h2 id="monthly-title">Monthly totals by store</h2><label class="field">Summary month<input id="summary-month" type="month"></label></div>
+<div class="tableWrap"><table><caption id="summary-period"></caption><thead><tr><th>Store</th><th>Closings</th><th>Sales</th><th>Expenses</th><th>Transfers</th><th>Cash</th><th>Deposits</th><th>Loans (Cash)</th><th>Loans (Bank)</th></tr></thead><tbody id="monthly-rows"></tbody></table></div>
+</section>
+<section class="panel">
+<div class="historyFilters"><label class="field">Store<select id="history-store"></select></label><label class="field">History month<input id="month" type="month"></label><label class="check"><input type="checkbox" id="history-flagged"> Flagged only</label><button class="button" type="button" id="all-months">All months</button></div>
+<div class="tableWrap">
+<table id="history-table"><thead><tr><th>Date</th><th>Store</th><th>Last invoice</th><th>Wholesale invoice</th><th>Sales</th><th>Cash</th><th>Deposit</th><th>Status</th><th>Action</th></tr></thead><tbody id="history-rows"></tbody></table>
+</div>
+<p id="empty-history" class="empty historyNote" hidden>No closings match the filter.</p>
+</section>
+<section class="panel"><h2>Flag history</h2><ul id="review-history"></ul></section>
+</section>
+<p class="empty demoNote" id="storage-note">Keep copies of your backups in a safe folder.</p>
+<section id="loans-view" hidden><div class="intro"><h1>Loans</h1></div>
+<div class="stack"><form id="loan-form" class="panel"><h2>Record loan</h2><div class="fieldGrid">
+<label class="field">Employee<select id="employee" required></select></label>
+<label class="field">Store<select id="loan-store" required></select></label>
+<label class="field">Date<input id="loan-date" type="date" required></label>
+<label class="field">Paid from<select id="source" required><option value="Caja">Cash</option><option value="Banco">Bank</option></select></label><label class="field">Amount lent (RD$)<input id="principal-amount" inputmode="decimal" required></label></div>
+<button class="button primary">Save loan</button><button type="button" id="cancel-edit" hidden>Cancel editing</button></form>
+<section class="panel"><h2>Balances and repayments</h2><div id="loan-list"></div></section><p id="loan-status" role="status"></p></div></section>
+<section id="report-view" hidden aria-labelledby="report-title">
+  <div class="report-tools">
+    <label class="field">Store<select id="report-store"></select></label>
+    <label class="field">Month<input id="report-month" type="month" required></label>
+    <button class="button primary" id="report-print" type="button">Download PDF</button>
+  </div>
+  <article class="report-sheet" id="report-sheet"></article>
+</section>
+<section id="employees-view" hidden>
+<h1>Employees</h1>
+<form class="panel" id="employee-editor">
+<input id="employee-id" type="hidden">
+<div class="fieldGrid">
+<label class="field">Name<input id="employee-name" required maxlength="80"></label>
+<label class="field">ID number (optional)<input id="employee-cedula" maxlength="40"></label>
+<label class="field">Store<select id="employee-store" required></select></label>
+<label class="check"><input id="employee-active" type="checkbox" checked> Active</label>
+<label class="field">Notes<textarea id="employee-notes" maxlength="1000"></textarea></label>
+</div><button class="button primary">Save employee</button>
+<button class="button" type="button" onclick="showEmployeeView('employees')">New employee</button>
+<p id="employee-status" role="status"></p>
+</form>
+<div id="employee-list" class="panel"></div>
+</section>
+<section id="review-view" hidden>
+<h1>Review Employees</h1>
+<div id="employee-review-list" class="panel"></div>
+<form id="employee-merge" class="panel">
+<h2>Merge employees</h2>
+<div class="fieldGrid">
+<label class="field">Employee to archive<select id="merge-from" required></select></label>
+<label class="field">Employee that keeps the records<select id="merge-into" required></select></label>
+</div><button class="button primary">Merge</button><p id="merge-status" role="status"></p>
+</form>
+<h2>Change history</h2><ul id="employee-change-history"></ul>
+</section>
+<section id="config-view" hidden>
+<h1>Settings</h1>
+<form id="business-form" class="panel">
+<label class="field">Business name on the report<input id="business-name" required maxlength="100"></label>
+<button class="button primary">Save name</button><p id="business-status" role="status"></p>
+</form>
+<form id="config-editor" class="panel">
+<div class="fieldGrid">
+<label class="field">Manage<select id="config-kind"><option value="stores">Stores</option><option value="accounts">Bank accounts</option><option value="categories">Expense categories</option></select></label>
+<label class="field">Record<select id="config-item"></select></label>
+<label class="field">Name<input id="config-name" required maxlength="80"></label>
+<label class="field" id="config-province-field">Province<input id="config-province" maxlength="60"></label>
+<label class="check"><input id="config-active" type="checkbox" checked> Active</label>
+</div><button class="button primary">Save</button><p id="config-status" role="status"></p>
+</form>
+</section>
+</main>
+<footer class="release-footer" id="release-footer">Cash Control · Portfolio demo</footer>
+<dialog id="delete-day-dialog" aria-labelledby="delete-day-title">
+<form id="delete-day-form" novalidate>
+  <h2 id="delete-day-title">Delete a day</h2>
+  <p>Each store keeps its own closing for that day.</p>
+  <div class="fieldGrid">
+    <label class="field">Store<select id="delete-day-store" required></select></label>
+    <label class="field">Date<input id="delete-day-date" type="date" required></label>
+  </div>
+  <div id="delete-day-summary" aria-live="polite"></div>
+  <p id="delete-day-error" role="alert" hidden></p>
+  <div class="actions">
+    <button class="button" id="delete-day-cancel" type="button">Cancel</button>
+    <button class="button danger" id="delete-day-submit" type="button">Delete the day</button>
+  </div>
+</form>
+</dialog>
+<dialog id="backup-dialog" aria-labelledby="backup-title"><h2 id="backup-title">Backups</h2><p>Download the saved records for all stores.</p><button id="download" class="button">Download backup</button><hr><label class="field">Restore from file<input id="restore-file" type="file" accept=".json,application/json"></label><p role="status" id="restore-status"></p><div class="actions"><button class="button" id="dismiss">Close</button><button id="restore" hidden class="button primary">Replace data and restore</button></div></dialog>
+<dialog id="store-dialog" aria-labelledby="store-title">
+<form id="store-form">
+<h2 id="store-title">Add store</h2>
+<label class="field">Store name<input id="store-name" maxlength="60" required></label>
+<label class="field">Province<input id="store-province" maxlength="60" required></label>
+<p class="message error" id="store-status" aria-live="polite" hidden></p>
+<div class="actions"><button class="button" type="button" id="cancel-store">Cancel</button><button class="button primary" type="submit">Add store</button></div>
+</form>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const form = $('closing-form');
+const edition = 'demo';
+const releaseVersion = 'v1.0-rc10';
+// Keep the storage key, file format, write lock and backup schema compatible with rc1.
+const storageKey = 'tachyonware.control.rc1.'+edition;
+const principal = { id:'santo-domingo', name:'Santo Domingo', province:'Santo Domingo' };
+const format = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const dateFormat = new Intl.DateTimeFormat('en-US', { day:'numeric', month:'long', year:'numeric', timeZone:'UTC' });
+const monthFormat = new Intl.DateTimeFormat('en-US', { month:'long', year:'numeric', timeZone:'UTC' });
+const currency = cents => 'RD$ ' + format.format(cents / 100);
+const labelDate = iso => dateFormat.format(new Date(iso + 'T00:00:00Z'));
+const categories = ['Supplies', 'Transport', 'Services', 'Salaries', 'Insurance', 'Other'];
+const accounts = ['BHD', 'Banreservas', 'Popular A', 'Popular B', 'Popular C'];
+
+function today() {
+  const date = new Date();
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part, index) => String(part).padStart(index ? 2 : 4, '0')).join('-');
+}
+
+function fictionalData(date) {
+  return [
+    { date, invoice:'306', wholesale:'', sales:3760000, expenses:[
+      { label:'Supplies', cents:100000 }, { label:'Other', cents:1633000 }
+    ], transfers:[], deposit:2027000, inactive:false, notes:'Sample closing for the demonstration.' },
+    { date:'2026-07-03', invoice:'109', wholesale:'', sales:1200000, expenses:[
+      { label:'Transport', cents:100000 }
+    ], transfers:[{ label:accounts[0], cents:200000 }], deposit:875000, inactive:false, notes:'' },
+    { date:'2026-07-02', invoice:'', wholesale:'', sales:0, expenses:[], transfers:[], deposit:null, inactive:true, notes:'' }
+  ].filter((record, index, list) => list.findIndex(other => other.date === record.date) === index);
+}
+
+function seedData() {
+  const data=migrateConfiguration(migrateEmployees(initialState(fictionalData(today()))));
+  data.settings.businessName='Example Store';
+  // Portfolio demo only: fictional employees and loans so the Loans, Employees and report screens show sample activity.
+  // No loan is dated today, so today's calculated cash is unchanged from the original demo.
+  const employee=(id,name)=>({id,name,storeId:principal.id,active:true,cedula:'',notes:'',aliases:[]});
+  data.employees=[employee('demo-employee-1','Alex Rivera'),employee('demo-employee-2','Morgan Lee')];
+  data.loans=[
+    {employeeId:'demo-employee-1',storeId:principal.id,date:'2026-07-03',amount:150000,source:'Caja',
+      payments:[{date:'2026-07-10',amount:50000,employeeId:'demo-employee-1'}]},
+    {employeeId:'demo-employee-2',storeId:principal.id,date:'2026-07-03',amount:200000,source:'Banco',payments:[]}
+  ];
+  return data;
+}
+function initialState(records) {
+  return { stores:[principal], closings:records.map(record => ({ ...record, storeId:principal.id })) };
+}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved !== null) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) return initialState(parsed);
+      if (!Array.isArray(parsed.stores) || !Array.isArray(parsed.closings)) throw new Error('Invalid saved data.');
+      return parsed;
+    }
+    return seedData();
+  } catch {
+    $('storage-note').textContent = 'Chrome could not read the local data. Open the data file or a backup.';
+    return seedData();
+  }
+}
+
+let state = loadState();
+let original = null;
+
+const diskSupported = window.isSecureContext && typeof window.showSaveFilePicker === 'function' && typeof window.showOpenFilePicker === 'function';
+const metaKey = storageKey + '.durability';
+let db, meta = {}, handle, ready = false, busy = false, recovery = true, diskBaseline, missing = false, initialized = false;
+let cacheBaseline;
+function recordCount(data) {
+  return data.stores.length + data.closings.reduce((n,c)=>n+1+c.expenses.length+c.transfers.length,0)
+    + (data.loans || []).reduce((n,l)=>n+1+l.payments.length,0);
+}
+function metadata(key, value) {
+  return new Promise((resolve,reject)=>{
+    const write = arguments.length === 2;
+    const tx = db.transaction('settings',write?'readwrite':'readonly');
+    const store = tx.objectStore('settings');
+    const request = write ? store.put(value,key) : store.get(key);
+    tx.oncomplete = ()=>resolve(request.result);
+    tx.onabort = ()=>reject(tx.error || new Error('IndexedDB'));
+    tx.onerror = ()=>reject(tx.error);
+  });
+}
+async function remember() {
+  const results = [];
+  try { localStorage.setItem(metaKey,JSON.stringify(meta)); results.push(true); } catch {}
+  if (db) try { await metadata('marker',meta); results.push(true); } catch {
+    notice('Could not update the recovery marker in IndexedDB.');
+  }
+  if (!results.length) notice('Could not keep the recovery marker.');
+}
+function notice(message) { $('disk-message').textContent = message; }
+function datesApart(then,now) { return (Date.parse(now)-Date.parse(then))/86400000; }
+function configuredBusinessName() {
+  const name=state.settings?.businessName?.trim() || '';
+  // Older files may carry the original product placeholder as their business name.
+  return name.toLowerCase()===storageKey.split('.')[0] ? '' : name;
+}
+function businessName() {
+  return configuredBusinessName() || 'Cash Control';
+}
+function releaseFooter() {
+  return businessName()+' · Portfolio demo'+(edition==='demo'?' · FICTIONAL DATA':'');
+}
+function renderBranding() {
+  const name=configuredBusinessName();
+  document.title=name ? name+' · Cash Control' : 'Cash Control';
+  $('brand-name').textContent=businessName();
+  $('brand-mark').textContent=(businessName().match(/\p{L}/u)?.[0] || 'C').toLocaleUpperCase('en-US');
+  $('brand-subtitle').hidden=!name;
+  $('release-footer').textContent=releaseFooter();
+}
+function displayDurability() {
+  renderBranding();
+  $('history-delete-day').disabled=!ready || busy;
+  $('delete-day-cancel').disabled=busy;
+  if (busy) $('delete-day-submit').disabled=true;
+  $('last-backup').textContent = 'Last backup: ' + (meta.backup ? meta.backup + ' (download requested)' : 'not recorded');
+  $('late-backup').hidden = !!meta.backup && datesApart(meta.backup,today()) <= 2;
+  $('disk-connect').hidden = !diskSupported || !db || (ready && !!handle && !recovery);
+  $('disk-connect').textContent = handle ? 'Reconnect data file' : 'Open data file';
+  $('disk-create').hidden = !diskSupported || !db || !!handle;
+  const firstUse=edition==='client' && !ready && !handle && !missing && !cacheBaseline && state.closings.length===0;
+  $('first-use').hidden=!firstUse;
+  $('first-create').disabled=!initialized || busy || !diskSupported || !db;
+  $('disk-create').hidden = $('disk-create').hidden || firstUse;
+  $('use-browser').hidden = !!handle || ready || missing || firstUse;
+  $('download').disabled = !ready;
+  $('late-backup').textContent = meta.backup ? 'More than two days have passed since the last backup. Check your downloads.' : 'No backup has been recorded yet. Check your downloads after saving.';
+  for (const id of ['disk-connect','disk-create','use-browser','recover-backup','backups']) $(id).disabled = !initialized || busy;
+  $('nav-config').disabled = $('config-view').inert = !ready || busy;
+  $('employees-view').inert = $('review-view').inert = !ready || busy;
+  $('nav-employees').disabled = $('nav-review').disabled = !ready || busy;
+  $('close-view').inert = $('loans-view').inert = $('history-view').inert = !ready;
+if (!$('report-view').hidden) renderMonthlyReport();
+}
+async function commitFile(target,text,expected) {
+  const writer = await target.createWritable({mode:'exclusive'});
+  try {
+    if (expected !== undefined && await (await target.getFile()).text() !== expected) throw new Error('The file changed.');
+    await writer.write(text); await writer.close();
+  }
+  catch(error) { try { await writer.abort(); } catch {} throw error; }
+}
+function downloadBackup(text, filename='cash-control-backup-'+today()+'.json') {
+  const url = URL.createObjectURL(new Blob([text],{type:'application/json'}));
+  const link = document.createElement('a');
+  link.href=url; link.download=filename;
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+async function markBackup(text,automatic=false) {
+  downloadBackup(text);
+  meta.backup=today();
+  if (automatic) meta.autoBackup=meta.backup;
+  await remember();
+  displayDurability();
+}
+async function saveState(updated, restoring=false, beforeWrite) {
+  if (busy || (!ready && !restoring) || (handle && !ready && !recovery)) return false;
+  busy=true;
+  displayDurability();
+  try {
+    if (navigator.locks) return await navigator.locks.request('tachyonware-caja-write',()=>persistDataset(updated,restoring,beforeWrite));
+    return await persistDataset(updated,restoring,beforeWrite);
+  } catch {
+    notice('Could not start saving.'); return false;
+  } finally {
+    busy=false;
+    displayDurability();
+    if ($('delete-day-dialog').open) {
+      $('delete-day-submit').disabled=!ready || !collectDay($('delete-day-store').value,$('delete-day-date').value).hasRecords;
+    }
+  }
+}
+async function persistDataset(updated,restoring,beforeWrite) {
+  try {
+    const validating=backupText(updated);
+    readBackup(validating);
+    updated=await prepareConfiguration(updated,restoring ? validating : undefined);
+    const text=backupText(updated);
+    readBackup(text);
+    if (!handle && !restoring && localStorage.getItem(storageKey) !== cacheBaseline) {
+      notice('The browser data changed. Refresh the page before saving.'); return false;
+    }
+    if (handle) {
+      if (await handle.queryPermission({mode:'readwrite'}) !== 'granted') {
+        ready=false; notice('Reconnect your file to continue.'); displayDurability(); return false;
+      }
+      const contents=await (await handle.getFile()).text();
+      const expected = restoring && recovery && diskBaseline === undefined ? contents : diskBaseline;
+      if (contents !== expected) {
+        ready=false; notice('The file changed. Reconnect it to load the current version.'); displayDurability(); return false;
+      }
+      beforeWrite?.();
+      await commitFile(handle,text,expected);
+      diskBaseline=text;
+    } else beforeWrite?.();
+    try { const cache=JSON.stringify(updated); localStorage.setItem(storageKey,cache); cacheBaseline=cache; }
+    catch(error) { if (!handle) throw error; notice('File saved. The browser copy is not available.'); }
+    state=updated; ready=true; recovery=false; missing=false;
+    meta.mode=handle?'disk':'browser';
+    meta.count=recordCount(updated); meta.saved=new Date().toISOString();
+    await remember();
+    if (meta.autoBackup !== today()) {
+      try { await markBackup(text,true); }
+      catch { notice('The data was saved. Download the backup from Backups.'); }
+    }
+    displayDurability();
+    return true;
+  } catch(error) {
+    if (error.name === 'NotAllowedError' && handle) ready=false;
+    notice('Error while saving. Check the permission and the available space.'); displayDurability(); return false;
+  }
+}
+function presentData(data) {
+  state=data;
+  fillStoreMenus();
+  openRecord(state.closings.find(c=>c.storeId===principal.id && c.date===today()) || null);
+}
+async function connect(create, setup) {
+  if (busy) return false;
+  busy=true;
+  try {
+    const target=handle || (create ? await window.showSaveFilePicker({suggestedName:'cash-control-data.json'})
+      : (await window.showOpenFilePicker({multiple:false}))[0]);
+    if (await target.requestPermission({mode:'readwrite'}) !== 'granted') throw new Error('permission');
+    let contents=await (await target.getFile()).text();
+    let data;
+    if (contents) {
+      if (setup) {
+        $('first-status').textContent='Choose a new file name, or use Open data file to recover an existing one.';
+        return false;
+      }
+      data=readBackup(contents);
+      if (!handle && !confirm((backupIsDemo(contents)?demoWarning+'\n\n':'')+
+          'Load the records in this file as the working data?')) return false;
+    } else {
+      if (!create || missing) throw new Error('empty');
+      data=setup || await prepareConfiguration(state,cacheBaseline ? backupText(state) : undefined); contents=backupText(data); readBackup(contents); await commitFile(target,contents,'');
+    }
+    const upgraded=await prepareConfiguration(data,contents);
+    if (upgraded!==data) {
+      const migrated=backupText(upgraded); readBackup(migrated);
+      await commitFile(target,migrated,contents);
+      contents=migrated; data=upgraded;
+    }
+    await metadata('handle',target);
+    handle=target; diskBaseline=contents; meta.mode='disk';
+    try { localStorage.setItem(storageKey,JSON.stringify(data)); } catch {}
+    meta.count=recordCount(data); meta.saved=new Date().toISOString();
+    const keepDraft = !missing && backupText(state) === backupText(data);
+    await remember(); ready=true; recovery=false; missing=false;
+    if (!keepDraft) presentData(data);
+    notice('File connected: '+target.name);
+    return true;
+  } catch(error) {
+    if(error.name === 'NotFoundError' && handle) {
+      handle=null; diskBaseline=undefined; ready=false;
+      try { await metadata('handle',null); } catch {}
+      notice('The file was moved or deleted. Open its new location or restore a backup.');
+    } else if(error.name !== 'AbortError') notice('Could not connect the file. Check that it is valid and that you have write permission.');
+  } finally { busy=false; displayDurability(); }
+  return false;
+}
+async function startup() {
+  displayDurability();
+  try { db=await new Promise((resolve,reject)=>{
+    const req=indexedDB.open(storageKey+'.files',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('settings');
+    req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
+  }); } catch {}
+  let raw;
+  try {
+    raw=localStorage.getItem(storageKey);
+    cacheBaseline=raw;
+    meta=JSON.parse(localStorage.getItem(metaKey)||'{}');
+    if(db){meta=(await metadata('marker')) || meta; handle=await metadata('handle');}
+    if (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Android|Edg|Firefox|FxiOS/.test(navigator.userAgent) && !meta.safari) {
+      $('safari-note').hidden=false; meta.safari=true; await remember();
+    }
+    if(raw) {
+      const parsed=JSON.parse(raw);
+      readBackup(backupText(Array.isArray(parsed)?initialState(parsed):parsed));
+    }
+    if(!raw && meta.saved || raw && recordCount(state)<meta.count) {
+      missing=true;
+      notice('Some records seem to be missing. Recover the data file or restore your latest backup.');
+    } else if(handle) {
+      if(await handle.queryPermission({mode:'readwrite'})==='granted') {
+        diskBaseline=await (await handle.getFile()).text(); let data=readBackup(diskBaseline);
+        const upgraded=await prepareConfiguration(data,diskBaseline);
+        if (upgraded!==data) {
+          const migrated=backupText(upgraded); readBackup(migrated);
+          await commitFile(handle,migrated,diskBaseline);
+          diskBaseline=migrated; data=upgraded;
+        }
+        presentData(data); ready=true; recovery=false;
+        try { localStorage.setItem(storageKey,JSON.stringify(data)); } catch {}
+        notice('File connected: '+handle.name);
+      } else notice('Reconnect your data file to continue.');
+    } else if(raw && meta.mode==='browser') {
+      if (!state.settings && !await saveState(state,true)) throw new Error('Incomplete migration');
+      ready=true; recovery=false; notice('Saved in the browser with a daily backup.');
+    }
+    else notice(raw?'Connect a file to protect your current records.':
+      edition==='client'?'To begin, complete First use. If you already have data, open the existing file or restore a backup.':
+      'Open or create a data file. You can also use the fictional data in the browser.');
+  } catch {missing=true; notice('Could not verify the records. Recover your file or a backup.');}
+  initialized=true;
+  displayDurability();
+}
+$('disk-connect').onclick=()=>connect(false);
+$('disk-create').onclick=()=>connect(true);
+$('use-browser').onclick=async()=>{
+  if (!confirm('Continue with the records shown in this browser and download daily backups?')) return;
+  if (!state.settings) {
+    const data=cacheBaseline ? state : migrateConfiguration(migrateEmployees(state));
+    if (!await saveState(data,true)) return;
+  }
+  ready=true; recovery=false; meta.mode='browser'; await remember(); displayDurability(); notice('Saved in the browser with a daily backup.');
+};
+$('recover-backup').onclick=()=>$('backups').click();
+$('first-form').onsubmit=async event=>{
+  event.preventDefault();
+  if (busy || !diskSupported || !db) return;
+  const name=$('first-store').value.trim();
+  const province=$('first-province').value.trim();
+  const businessName=$('first-business').value.trim();
+  const bankNames=$('first-accounts').value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  const keys=new Set(bankNames.map(employeeKey));
+  const status=$('first-status');
+  status.textContent='';
+  if (!name || !province || !businessName || !bankNames.length || keys.size!==bankNames.length || bankNames.some(bank=>bank.length>80)) {
+    status.textContent='Complete the details and enter distinct account names of up to 80 characters.';
+    return;
+  }
+  const data=migrateConfiguration(migrateEmployees(initialState([])));
+  data.stores=[{...principal,name,province}];
+  data.settings.businessName=businessName;
+  data.settings.accounts=bankNames.map((name,index)=>({id:'transfers-'+(index+1),name,active:true}));
+  const saved=await connect(true,data);
+  if (!saved && !status.textContent) status.textContent='The file was not created. Check the permission or choose another location.';
+};
+
+
+function employeeKey(name) {
+  return name.normalize('NFD').replace(/\p{M}/gu,'').trim().replace(/\s+/g,' ').toLowerCase();
+}
+
+function employeeName(id) {
+  return state.employees?.find(employee=>employee.id===id)?.name || 'Unidentified employee';
+}
+
+function migrateEmployees(data) {
+  if (data.employees) return data;
+  const groups = new Map();
+  const loans = (data.loans || []).map(({employee: legacyName, ...loan})=>{
+    const key = JSON.stringify([loan.storeId,employeeKey(legacyName)]);
+    if (!groups.has(key)) {
+      groups.set(key,{id:'legacy-'+(groups.size+1), name:legacyName.trim().replace(/\s+/g,' '),
+        storeId:loan.storeId, active:true, cedula:'', notes:'', aliases:[]});
+    }
+    const employee = groups.get(key);
+    if (!employee.aliases.includes(legacyName)) employee.aliases.push(legacyName);
+    return {...loan, employeeId:employee.id, payments:loan.payments.map(payment=>({...payment,employeeId:employee.id}))};
+  });
+  return {...data,employees:[...groups.values()],employeeHistory:[],loans};
+}
+
+async function prepareConfiguration(data, originalText) {
+  if (data.settings) return data;
+  if (originalText || data.loans?.length) {
+    const text = originalText || backupText(data);
+    const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+    const key = 'pre-005b-'+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+    const alreadySaved = db ? await metadata(key) : localStorage.getItem(storageKey+'.'+key);
+    if (!alreadySaved) {
+      if (db) await metadata(key,text);
+      else localStorage.setItem(storageKey+'.'+key,text);
+      downloadBackup(text,'cash-control-backup-pre-upgrade-'+today()+'.json');
+    }
+  }
+  return migrateConfiguration(migrateEmployees(data));
+}
+
+// Stored loan sources stay 'Caja'/'Banco' so existing data files remain compatible; only the display is translated.
+const sourceLabel = source => source === 'Caja' ? 'Cash' : source === 'Banco' ? 'Bank' : source;
+function loanBalance(loan) {
+  return loan.voided ? 0 : loan.amount-loan.payments.reduce((total,payment)=>total+(payment.voided?0:payment.amount),0);
+}
+
+function employeeOption(employee) {
+  const store=state.stores.find(store=>store.id===employee.storeId);
+  return new Option(employee.name+' · '+store.name+(employee.active?'':' (inactive)'),employee.id);
+}
+
+function fillLoanEmployees(current=$('employee').value) {
+  const select=$('employee');
+  const owing=new Set((state.loans || []).filter(loan=>loanBalance(loan)>0).map(loan=>loan.employeeId));
+  select.replaceChildren(new Option('Select an employee',''));
+  for (const employee of state.employees || []) {
+    if (!employee.mergedInto && (employee.active || owing.has(employee.id) || editingLoan?.employeeId===employee.id)) select.add(employeeOption(employee));
+  }
+  select.value=Array.from(select.options).some(option=>option.value===current)?current:'';
+}
+
+function similarNames(first, second) {
+  const a=employeeKey(first), b=employeeKey(second);
+  if (a===b) return true;
+  if (Math.min(a.length,b.length)<5 || Math.abs(a.length-b.length)>2) return false;
+  let costs=Array.from({length:b.length+1},(_,i)=>i);
+  for (let i=1;i<=a.length;i++) {
+    const next=[i];
+    for (let j=1;j<=b.length;j++) next[j]=Math.min(costs[j]+1,next[j-1]+1,costs[j-1]+Number(a[i-1]!==b[j-1]));
+    costs=next;
+  }
+  return costs[b.length]<=2;
+}
+
+function showEmployeeView(view) {
+  const editing=$('employee-editor');
+  editing.reset();
+  $('employee-id').value='';
+  $('employee-store').replaceChildren(...state.stores.filter(store=>store.active!==false).map(store=>new Option(storeLabel(store),store.id)));
+  if (Array.from($('employee-store').options).some(option=>option.value===$('store').value)) $('employee-store').value=$('store').value;
+  if (view==='employees') renderEmployees();
+  else renderEmployeeReview();
+}
+
+function renderEmployees() {
+  const list=$('employee-list');
+  list.replaceChildren();
+  for (const employee of state.employees || []) {
+    const row=document.createElement('div');
+    const text=document.createElement('span');
+    const store=state.stores.find(store=>store.id===employee.storeId);
+    text.textContent=[employee.name,store.name,employee.mergedInto?'Merged':employee.active?'Active':'Inactive',employee.cedula,employee.notes].filter(Boolean).join(' · ');
+    row.append(text);
+    if (!employee.mergedInto) loanAction(row,'Edit',()=>{
+      $('employee-id').value=employee.id;
+      $('employee-name').value=employee.name;
+      $('employee-cedula').value=employee.cedula;
+      if (!Array.from($('employee-store').options).some(option=>option.value===employee.storeId)) {
+        const store=state.stores.find(store=>store.id===employee.storeId);
+        $('employee-store').add(new Option(storeLabel(store),store.id));
+      }
+      $('employee-store').value=employee.storeId;
+      $('employee-active').checked=employee.active;
+      $('employee-notes').value=employee.notes;
+      $('employee-name').focus();
+    });
+    list.append(row);
+  }
+}
+
+function renderEmployeeReview() {
+  const employees=(state.employees || []).filter(employee=>!employee.mergedInto);
+  const list=$('employee-review-list');
+  list.replaceChildren();
+  const note=text=>{
+    const line=document.createElement('p');
+    line.textContent=text;
+    list.append(line);
+  };
+  for (const [i,employee] of employees.entries()) {
+    if (employee.id.startsWith('legacy-') && !state.employeeHistory?.some(entry=>entry.intoId===employee.id)
+        && new Set((state.loans || []).filter(loan=>loan.employeeId===employee.id).map(loan=>loan.storeId)).size>1) {
+      note(employee.name+' · Imported record with loans in several stores. Check whether they belong to the same person.');
+    }
+    if (employee.aliases?.length>1) note(employee.name+' · Imported variants: '+employee.aliases.map(name=>JSON.stringify(name)).join(', '));
+    for (const other of employees.slice(i+1)) {
+      if (similarNames(employee.name,other.name)) note(employee.name+' ↔ '+other.name+' · '+state.stores.find(s=>s.id===employee.storeId).name+' / '+state.stores.find(s=>s.id===other.storeId).name);
+    }
+  }
+  for (const id of ['merge-from','merge-into']) $(id).replaceChildren(new Option('Select an employee',''),...employees.map(employeeOption));
+  const history=$('employee-change-history');
+  history.replaceChildren(...(state.employeeHistory || []).map(entry=>{
+    const line=document.createElement('li');
+    line.textContent=labelDate(entry.at.slice(0,10))+' · '+entry.fromName+' → '+entry.intoName;
+    return line;
+  }));
+}
+
+$('employee-editor').onsubmit=async event=>{
+  event.preventDefault();
+  const name=$('employee-name').value.trim();
+  if (!name) return;
+  const previous=state.employees.find(employee=>employee.id===$('employee-id').value);
+  const employee={...previous,id:previous?.id || crypto.randomUUID(),name,cedula:$('employee-cedula').value.trim(),
+    storeId:$('employee-store').value,active:$('employee-active').checked,notes:$('employee-notes').value.trim()};
+  const employees=previous?state.employees.map(item=>item===previous?employee:item):[...state.employees,employee];
+  const saved=await saveState({...state,employees});
+  $('employee-status').textContent=saved?'Employee saved.':'Could not save.';
+  if (saved && !$('employees-view').hidden) showEmployeeView('employees');
+};
+$('employee-merge').onsubmit=async event=>{
+  event.preventDefault();
+  const from=state.employees.find(employee=>employee.id===$('merge-from').value);
+  const into=state.employees.find(employee=>employee.id===$('merge-into').value);
+  if (!from || !into || from===into) {
+    $('merge-status').textContent='Select two different employees.';
+    return;
+  }
+  if (!confirm('Merge '+from.name+' into '+into.name+'? All loans and repayments will be kept.')) return;
+  const loans=state.loans.map(loan=>loan.employeeId===from.id?
+    {...loan,employeeId:into.id,payments:loan.payments.map(payment=>({...payment,employeeId:into.id}))}:loan);
+  const merged={...into,aliases:[...new Set([...(into.aliases || []),from.name,...(from.aliases || [])])]};
+  const employees=state.employees.map(employee=>employee===from?{...employee,active:false,mergedInto:into.id}:employee===into?merged:employee);
+  const employeeHistory=[...(state.employeeHistory || []),
+    {fromId:from.id,intoId:into.id,fromName:from.name,intoName:into.name,at:new Date().toISOString()}];
+  const saved=await saveState({...state,employees,loans,employeeHistory});
+  $('merge-status').textContent=saved?'Merge saved.':'Could not save.';
+  if (saved && !$('review-view').hidden) renderEmployeeReview();
+};
+$('nav-employees').onclick=()=>setView('employees');
+$('nav-review').onclick=()=>setView('review');
+
+function sameClosing(first, second) {
+  return !!second && first.date === second.date && first.storeId === second.storeId;
+}
+
+function storeLabel(store) {
+  return store.name === store.province ? store.name : store.name + ' · ' + store.province;
+}
+
+function fillStoreMenus(storeId = principal.id) {
+  const historyStore = $('history-store').value;
+  fillCloseStores(storeId,Boolean(original && original.storeId===storeId));
+  $('history-store').replaceChildren(new Option('All stores', ''));
+  for (const store of state.stores) {
+    $('history-store').add(new Option(storeLabel(store), store.id));
+  }
+  $('history-store').value = historyStore;
+}
+
+function parseAmount(raw, optional = false) {
+  const compact = raw.trim().replace(/\s+/g, '');
+  if (!compact) return optional ? null : 0;
+  let number = compact;
+  if (/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(number)) number = number.replace(/,/g, '');
+  else if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(number)) number = number.replace(/\./g, '').replace(',', '.');
+  else number = number.replace(',', '.');
+  if (!/^\d{1,9}(\.\d{1,2})?$/.test(number)) return NaN;
+  const [integer, fraction = ''] = number.split('.');
+  return Number(integer) * 100 + Number(fraction.padEnd(2, '0'));
+}
+
+function showAmount(cents) {
+  return cents === null ? '' : (cents / 100).toFixed(2);
+}
+
+function feedback(text = '', error = false) {
+  $('form-status').textContent = text;
+  $('form-status').classList.toggle('error', error);
+}
+
+function addLine(kind, entry = {}, focus = false) {
+  const expense = kind === 'expenses';
+  const row = document.createElement('div');
+  row.className = 'entry';
+  row.innerHTML = '<label class="field"><span></span><select class="activity"></select></label>'
+    + '<label class="field">Amount (RD$)<input class="number activity" inputmode="decimal" maxlength="16" placeholder="0.00"></label>'
+    + '<button class="button remove activity" type="button">×</button>';
+  row.querySelector('span').textContent = expense ? 'Category' : 'Receiving account';
+  const select = row.querySelector('select');
+  const catalog=entryCatalog(kind);
+  const savedId=entry.itemId || catalog.find(item=>item.name===entry.label)?.id;
+  for (const item of catalog) {
+    if (item.active || item.id===savedId) select.add(new Option(item.id===savedId?entry.label:item.name,item.id));
+  }
+  select.value=savedId || select.options[0]?.value || '';
+  row.querySelector('input').value = showAmount(entry.cents ?? null);
+  const remove = row.querySelector('button');
+  remove.setAttribute('aria-label', expense ? 'Remove expense' : 'Remove transfer');
+  remove.addEventListener('click', () => {
+    row.remove();
+    refresh();
+    $(expense ? 'add-expense' : 'add-transfer').focus();
+  });
+  $(kind).append(row);
+  if (focus) row.querySelector('input').focus();
+}
+
+function readLines(id) {
+  return Array.from($(id).children, row => ({
+    label:row.querySelector('select').selectedOptions[0]?.textContent || '',
+    itemId:row.querySelector('select').value,
+    cents:parseAmount(row.querySelector('input').value, true)
+  }));
+}
+
+function readForm() {
+  const inactive = $('inactive').checked;
+  return {
+    date:$('date').value, storeId:$('store').value, inactive,
+    invoice:inactive ? '' : $('invoice').value.trim(),
+    wholesale:inactive ? '' : $('wholesale').value.trim(),
+    sales:inactive ? 0 : parseAmount($('sales').value),
+    expenses:inactive ? [] : readLines('expenses'),
+    transfers:inactive ? [] : readLines('transfers'),
+    deposit:inactive ? null : parseAmount($('deposit').value, true),
+    notes:$('notes').value.trim(),
+    ...(original?.reviewNote ? {reviewNote:original.reviewNote} : {})
+  };
+}
+
+function totals(record) {
+  const sum = lines => lines.reduce((amount, line) => amount + (line.cents ?? 0), 0);
+  const expenses = sum(record.expenses);
+  const transfers = sum(record.transfers);
+  const cashLoans = (state.loans || []).filter(l => !l.voided && l.source === 'Caja' && l.storeId === record.storeId && l.date === record.date).reduce((n,l)=>n+l.amount,0);
+  const cash = record.sales - expenses - transfers - cashLoans;
+  return { expenses, transfers, cashLoans, cash, difference:record.deposit === null ? null : record.deposit - cash };
+}
+
+function updatePreviousInvoice() {
+  const storeId = $('store').value;
+  const date = $('date').value;
+  let invoiceClose = null;
+  let wholesaleClose = null;
+  if (storeId && date) {
+    for (const close of state.closings) {
+      if (close.storeId !== storeId || close.date >= date || close.inactive || sameClosing(close, original)) continue;
+      if (close.invoice?.trim() && (!invoiceClose || close.date > invoiceClose.date)) invoiceClose = close;
+      if (close.wholesale?.trim() && (!wholesaleClose || close.date > wholesaleClose.date)) wholesaleClose = close;
+    }
+  }
+  function showHint(id, title, close, field) {
+    const value = close ? close[field].trim() + ' (' + labelDate(close.date) + ')' : 'no earlier records';
+    const helper = $(id);
+    const text = title + ': ' + value;
+    if (helper.textContent !== text) helper.textContent = text;
+  }
+  showHint('previous-invoice', 'Last invoice', invoiceClose, 'invoice');
+  showHint('previous-wholesale', 'Last wholesale invoice', wholesaleClose, 'wholesale');
+}
+
+function refresh() {
+  const record = readForm();
+  updatePreviousInvoice();
+  const result = totals(record);
+  $('no-expenses').hidden = $('expenses').childElementCount > 0;
+  $('no-transfers').hidden = $('transfers').childElementCount > 0;
+  for (const control of form.querySelectorAll('.activity')) control.disabled = record.inactive;
+  const amounts = {
+    'cash-loans':result.cashLoans, cash:result.cash, 'sum-sales':record.sales, 'sum-expenses':result.expenses,
+    'sum-transfers':result.transfers, 'sum-deposit':record.deposit, difference:result.difference
+  };
+  for (const [id, amount] of Object.entries(amounts)) $(id).textContent = Number.isFinite(amount) ? currency(amount) : '—';
+  $('deposit-hint').textContent = record.inactive ? 'Day with no activity.'
+    : record.deposit === null ? 'Not recorded yet.'
+    : !Number.isFinite(result.difference) ? 'Check the amounts.'
+    : result.difference === 0 ? 'The deposit matches the calculated cash.'
+    : result.difference < 0 ? 'The deposit is less than the calculated cash.'
+    : 'The deposit is greater than the calculated cash.';
+  $('closing-date').textContent = record.date ? labelDate(record.date) : 'Select the closing date.';
+}
+
+function setView(view) {
+  $('config-view').hidden=view!=='config';
+  $('nav-config').toggleAttribute('aria-current',view==='config');
+  if (view==='config') {
+    for (const name of ['close','history','loans','report','employees','review']) {
+      $(name+'-view').hidden=true;
+      $('nav-'+name).removeAttribute('aria-current');
+    }
+    if (ready) renderSettings();
+    return;
+  }
+  const employeeView = view==='employees' || view==='review';
+  for (const name of ['employees','review']) {
+    $(name+'-view').hidden=view!==name;
+    $('nav-'+name).toggleAttribute('aria-current',view===name);
+  }
+  if (employeeView) {
+    for (const name of ['close','history','loans','report']) {
+      $(name+'-view').hidden=true;
+      $('nav-'+name).removeAttribute('aria-current');
+    }
+    if (ready) showEmployeeView(view);
+    return;
+  }
+$('report-view').hidden = view !== 'report';
+  $('nav-report').removeAttribute('aria-current');
+  if (view === 'report') {
+    for (const name of ['close','history','loans']) {
+      $(name+'-view').hidden = true;
+      $('nav-'+name).removeAttribute('aria-current');
+    }
+    $('nav-report').setAttribute('aria-current','page');
+    openMonthlyReport();
+    return;
+  }
+  if(view === 'close') refresh();
+  $('loans-view').hidden = view !== 'loans';
+  $('nav-loans').removeAttribute('aria-current');
+  if (view === 'loans') {
+    $('close-view').hidden = $('history-view').hidden = true;
+    for (const id of ['nav-close','nav-history']) $(id).removeAttribute('aria-current');
+    $('nav-loans').setAttribute('aria-current','page');
+    renderLoans();
+    return;
+  }
+  const history = view === 'history';
+  $('close-view').hidden = history;
+  $('history-view').hidden = !history;
+  $('nav-close').toggleAttribute('aria-current', !history);
+  $('nav-history').toggleAttribute('aria-current', history);
+  $(history ? 'nav-history' : 'nav-close').setAttribute('aria-current', 'page');
+  if (history) renderHistory();
+}
+
+function openRecord(record, date = today(), storeId = $('store').value || principal.id) {
+  original = record ?? null;
+  fillCloseStores(record?.storeId ?? storeId,Boolean(record));
+  displayReviewFlag();
+  $('store').disabled = !!record;
+  $('date').value = record?.date ?? date;
+  $('invoice').value = record?.invoice ?? '';
+  $('wholesale').value = record?.wholesale ?? '';
+  $('sales').value = showAmount(record?.sales ?? null);
+  $('deposit').value = showAmount(record?.deposit ?? null);
+  $('notes').value = record?.notes ?? '';
+  $('inactive').checked = record?.inactive ?? false;
+  for (const kind of ['expenses', 'transfers']) {
+    $(kind).replaceChildren();
+    for (const entry of record?.[kind] ?? []) addLine(kind, entry);
+  }
+  feedback();
+  setView('close');
+  refresh();
+}
+
+function newRecord(storeId = $('store').value || principal.id) {
+  const date = today();
+  const exists = state.closings.some(record => sameClosing(record, { date, storeId }));
+  openRecord(null, exists ? '' : date, storeId);
+  $('store').focus();
+}
+
+function renderMonthlyTotals() {
+  const month = $('summary-month').value || today().slice(0, 7);
+  $('summary-period').textContent = monthFormat.format(new Date(month + '-01T00:00:00Z'));
+  $('monthly-rows').replaceChildren();
+  for (const store of state.stores) {
+    const records = state.closings.filter(record => record.storeId === store.id && record.date.startsWith(month + '-'));
+    const issued = (state.loans || []).filter(l => !l.voided && l.storeId === store.id && l.date.startsWith(month + '-'));
+    const issuedFrom = source => issued.filter(l=>l.source===source).reduce((n,l)=>n+l.amount,0);
+    const summary = { sales:0, expenses:0, transfers:0, cash:0, deposits:0, depositCount:0 };
+    for (const record of records) {
+      const result = totals(record);
+      summary.sales += record.sales;
+      summary.expenses += result.expenses;
+      summary.transfers += result.transfers;
+      summary.cash += result.cash + result.cashLoans;
+      if (record.deposit !== null) {
+        summary.deposits += record.deposit;
+        summary.depositCount++;
+      }
+    }
+    const row = document.createElement('tr');
+    const name = row.insertCell();
+    name.textContent = store.name;
+    if (store.province !== store.name) {
+      const province = document.createElement('small');
+      province.textContent = store.province;
+      name.append(province);
+    }
+    const values = [String(records.length), ...[summary.sales, summary.expenses, summary.transfers, summary.cash-issuedFrom('Caja')]
+      .map((amount,i) => records.length || (i===3 && issuedFrom('Caja')) ? currency(amount) : '—'),
+      summary.depositCount ? currency(summary.deposits) : '—', currency(issuedFrom('Caja')), currency(issuedFrom('Banco'))];
+    for (const value of values) {
+      const cell = row.insertCell();
+      cell.textContent = value;
+      cell.className = 'number';
+    }
+    $('monthly-rows').append(row);
+  }
+}
+
+function renderHistoryDeposit(cell, record) {
+  if (record.inactive) {
+    cell.textContent = '—';
+    return;
+  }
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'history-deposit-button';
+  const error = document.createElement('div');
+  error.className = 'history-deposit-error';
+  error.id = 'history-deposit-error-' + $('history-rows').children.length;
+  error.setAttribute('role', 'alert');
+  error.hidden = true;
+  cell.append(button, error);
+
+  const getClose = () => state.closings.find(close => sameClosing(close, record));
+  const hasDepositDraft = close => sameClosing(close, original)
+    && parseAmount($('deposit').value, true) !== original.deposit;
+  const draftMessage = 'First save or discard the pending amount in Daily Closing.';
+  let restoringFocus = false;
+  function showAmountButton(deposit) {
+    const amount = deposit === null ? '—' : currency(deposit);
+    button.textContent = amount;
+    button.setAttribute('aria-label', 'Edit deposit for ' + labelDate(record.date)
+      + ': ' + (deposit === null ? 'pending' : amount));
+  }
+  showAmountButton(record.deposit);
+  function showError(message) {
+    error.textContent = message;
+    error.hidden = false;
+  }
+  function editDeposit() {
+    if (restoringFocus || button.hidden || busy || !ready) return;
+    const close = getClose();
+    if (!close || close.inactive) return;
+    if (hasDepositDraft(close)) {
+      showError(draftMessage);
+      return;
+    }
+
+    const input = document.createElement('input');
+    const formDeposit = $('deposit');
+    input.type = 'text';
+    input.className = 'history-deposit-input number';
+    input.inputMode = formDeposit.inputMode;
+    input.maxLength = formDeposit.maxLength;
+    input.placeholder = formDeposit.placeholder;
+    input.value = showAmount(close.deposit);
+    input.setAttribute('aria-label', button.getAttribute('aria-label'));
+    input.setAttribute('aria-describedby', error.id);
+    error.hidden = true;
+    button.hidden = true;
+    cell.insertBefore(input, error);
+    let editing = true;
+    let saving = false;
+
+    function finish(deposit, keepFocus) {
+      editing = false;
+      input.remove();
+      error.hidden = true;
+      showAmountButton(deposit);
+      button.hidden = false;
+      if (keepFocus && button.isConnected) {
+        restoringFocus = true;
+        button.focus({preventScroll:true});
+        restoringFocus = false;
+      }
+    }
+    function showInputError(message, invalid = false) {
+      showError(message);
+      if (invalid) input.setAttribute('aria-invalid', 'true');
+      requestAnimationFrame(() => {
+        if (editing && !saving && input.isConnected && !$('history-view').hidden) {
+          input.focus({preventScroll:true});
+        }
+      });
+    }
+    async function commit(keepFocus) {
+      if (!editing || saving) return;
+      const deposit = parseAmount(input.value, true);
+      if (deposit !== null && !Number.isFinite(deposit)) {
+        showInputError('Check the deposit amount.', true);
+        return;
+      }
+      const current = getClose();
+      if (!current || current.inactive || current.deposit !== close.deposit) {
+        showInputError('The closing changed. Press Escape and open the deposit again.');
+        return;
+      }
+      if (deposit === current.deposit) {
+        finish(deposit, keepFocus);
+        return;
+      }
+      if (hasDepositDraft(current)) {
+        showInputError(draftMessage);
+        return;
+      }
+
+      const savedClose = {...current, deposit};
+      saving = true;
+      input.readOnly = true;
+      const saved = await saveState({...state, closings:state.closings.map(item => item === current ? savedClose : item)});
+      saving = false;
+      input.readOnly = false;
+      if (!saved) {
+        showInputError('Could not save the deposit. Check the data file.');
+        return;
+      }
+
+      if (sameClosing(savedClose, original)) {
+        const keepDraft = hasDepositDraft(savedClose);
+        original = savedClose;
+        if (!keepDraft) formDeposit.value = showAmount(deposit);
+        refresh();
+      }
+      finish(deposit, keepFocus && document.activeElement === input);
+      renderMonthlyTotals();
+    }
+    input.addEventListener('input', () => {
+      error.hidden = true;
+      input.removeAttribute('aria-invalid');
+    });
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === 'Escape') event.preventDefault();
+      if (event.key === 'Enter') void commit(true);
+      if (event.key === 'Escape' && !saving) finish(getClose()?.deposit ?? null, true);
+    });
+    input.addEventListener('blur', () => { void commit(false); });
+    input.focus({preventScroll:true});
+    input.select();
+  }
+  button.addEventListener('focus', editDeposit);
+  button.addEventListener('click', editDeposit);
+}
+
+function renderHistory() {
+  const month = $('month').value;
+  const storeId = $('history-store').value;
+  const rows = state.closings.filter(record => (!month || record.date.startsWith(month + '-'))
+    && (!storeId || record.storeId === storeId) && (!$('history-flagged').checked || record.reviewNote))
+    .sort((first, second) => second.date.localeCompare(first.date));
+  renderMonthlyTotals();
+  $('review-history').replaceChildren(...(state.reviewHistory || []).slice().reverse().map(entry=>{
+    const line=document.createElement('li');
+    const store=state.stores.find(store=>store.id===entry.storeId);
+    line.textContent=labelDate(entry.at.slice(0,10))+' · '+(entry.action==='flagged'?'Flagged':'Resolved')
+      +' · '+storeLabel(store)+' · '+labelDate(entry.date)+' · '+entry.note;
+    return line;
+  }));
+  $('history-rows').replaceChildren();
+  $('history-table').hidden = !rows.length;
+  $('empty-history').hidden = !!rows.length;
+  for (const record of rows) {
+    const row = document.createElement('tr');
+    const store = state.stores.find(location => location.id === record.storeId);
+    const values = [labelDate(record.date), store ? storeLabel(store) : '—', record.invoice || '—', record.inactive ? '—' : (record.wholesale?.trim() || '—'), currency(record.sales),
+      currency(totals(record).cash)];
+    for (const value of values) {
+      const cell = row.insertCell();
+      cell.textContent = value;
+      cell.className = 'number';
+    }
+    const depositCell = row.insertCell();
+    depositCell.className = 'number';
+    renderHistoryDeposit(depositCell, record);
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = record.reviewNote ? 'Flagged · '+record.reviewNote : record.inactive ? 'No activity' : 'Saved';
+    row.insertCell().append(tag);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'button';
+    button.textContent = 'Open';
+    button.setAttribute('aria-label', 'Open closing for ' + (store ? storeLabel(store) : 'the store') + ' on ' + labelDate(record.date));
+    button.addEventListener('click', () => {
+      const current = state.closings.find(close => sameClosing(close, record));
+      if (current) openRecord(current);
+    });
+    row.insertCell().append(button);
+    $('history-rows').append(row);
+  }
+}
+
+form.addEventListener('input', () => { feedback(); refresh(); });
+$('date').addEventListener('change', updatePreviousInvoice);
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const record = readForm();
+  const entries = [...record.expenses, ...record.transfers];
+  if (!record.date || !state.stores.some(store => store.id === record.storeId) || !Number.isFinite(record.sales)
+      || (record.deposit !== null && !Number.isFinite(record.deposit))
+      || entries.some(entry => !entry.itemId || !Number.isFinite(entry.cents) || entry.cents <= 0)) {
+    feedback('Check the store, the date and the amounts. Each expense and transfer must have an amount greater than zero.', true);
+    return;
+  }
+  if (!sameClosing(record, original) && state.closings.some(other => sameClosing(other, record))) {
+    feedback('This store already has a closing on that date. You can open it from History.', true);
+    return;
+  }
+  const closings = [...state.closings.filter(other => !sameClosing(other, original)), record];
+  if (!await saveState({ ...state, closings })) {
+    feedback('The browser could not save the closing. Your changes are still in the form.', true);
+    return;
+  }
+  const storeLabelSaved = storeLabel(state.stores.find(store => store.id === record.storeId));
+  newRecord(record.storeId);
+  feedback('Closing saved: ' + storeLabelSaved + ', ' + labelDate(record.date) + '. Ready for the next one.');
+});
+
+$('add-expense').addEventListener('click', () => { addLine('expenses', {}, true); refresh(); });
+$('add-transfer').addEventListener('click', () => { addLine('transfers', {}, true); refresh(); });
+$('nav-close').addEventListener('click', () => setView('close'));
+$('nav-history').addEventListener('click', () => setView('history'));
+$('new-close').addEventListener('click', () => newRecord());
+$('history-new').addEventListener('click', () => newRecord($('history-store').value || undefined));
+$('store').addEventListener('change', () => {
+  const selection = { date:today(), storeId:$('store').value };
+  if (!$('date').value && !state.closings.some(record => sameClosing(record, selection))) $('date').value = selection.date;
+  refresh();
+});
+$('month').addEventListener('change', renderHistory);
+$('history-store').addEventListener('change', renderHistory);
+$('summary-month').addEventListener('change', renderMonthlyTotals);
+$('all-months').addEventListener('click', () => { $('month').value = ''; renderHistory(); });
+$('add-store').addEventListener('click', () => {
+  $('store-form').reset();
+  $('store-status').hidden = true;
+  $('store-dialog').showModal();
+});
+$('cancel-store').addEventListener('click', () => $('store-dialog').close());
+$('store-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const name = $('store-name').value.trim();
+  const province = $('store-province').value.trim();
+  const equivalent = (a, b) => a.localeCompare(b, 'es-DO', { sensitivity:'base' }) === 0;
+  const duplicate = state.stores.some(store => equivalent(store.name, name) && equivalent(store.province, province));
+  const message = $('store-status');
+  if (!name || !province || duplicate) {
+    message.textContent = duplicate ? 'A store with that name already exists in that province.' : 'Enter the name and the province.';
+    message.hidden = false;
+    return;
+  }
+  const store = { id:'tienda-' + (state.stores.length + 1), name, province };
+  if (!await saveState({ ...state, stores:[...state.stores, store] })) {
+    message.textContent = 'The browser could not save the store.';
+    message.hidden = false;
+    return;
+  }
+  fillStoreMenus($('store').value);
+  $('store-dialog').close();
+  feedback('Store added. You can select it in a new closing.');
+});
+$('summary-month').value = today().slice(0, 7);
+async function saveLoans(loans) {
+  const saved = await saveState({ ...state, loans });
+  $('loan-status').textContent = saved ? 'Record saved.' : 'Could not save.';
+  if (saved) renderLoans();
+  return saved;
+}
+let editingLoan = null;
+function resetLoan() {
+  editingLoan=null;
+  $('loan-form').reset();
+  fillLoanEmployees('');
+  fillLoanStores($('store').value);
+  $('loan-date').value=today();
+  $('cancel-edit').hidden=true;
+  $('loan-form').querySelector('h2').textContent='Record loan';
+}
+$('cancel-edit').onclick=resetLoan;
+function loanAction(parent,label,handler) {
+  const button=document.createElement('button');
+  button.type='button'; button.className='button'; button.textContent=label; button.onclick=handler;
+  parent.append(button);
+}
+function annul(loan,payment) {
+  if (!confirm(payment?'Void this repayment?':'Void this loan and its balance? The repayment history will be kept.')) return;
+  const reason=prompt('Reason for voiding:')?.trim();
+  if (!reason) { $('loan-status').textContent='A reason is required to void.'; return; }
+  const voided={reason,date:today()};
+  const updated=payment ? {...loan,payments:loan.payments.map(p=>p===payment?{...p,voided}:p)} : {...loan,voided};
+  saveLoans(state.loans.map(l=>l===loan?updated:l));
+}
+function markVoid(parent,entry,original) {
+  const strike=document.createElement('s');
+  strike.textContent=original.textContent;
+  original.replaceChildren(strike);
+  const note=document.createElement('p');
+  note.textContent='Voided · '+labelDate(entry.voided.date)+' · '+entry.voided.reason;
+  parent.append(note);
+}
+function fillLoanStores(selected,historical) {
+  const stores=state.stores.filter(store=>store.active!==false || store.id===historical);
+  const select=$('loan-store');
+  select.replaceChildren(...stores.map(store=>new Option(storeLabel(store),store.id)));
+  select.value=stores.some(store=>store.id===selected)?selected:stores[0]?.id || '';
+}
+function renderLoans() {
+  const selected = $('loan-store').value;
+  $('loan-store').replaceChildren();
+  fillLoanStores(selected || $('store').value,editingLoan?.storeId);
+  fillLoanEmployees();
+  const list = $('loan-list');
+  const wasOpen = list.querySelector('details')?.open || false;
+  list.replaceChildren();
+  const loans = state.loans || [];
+  if (!loans.length) list.textContent = 'No loans recorded yet.';
+  const ordered = loans.slice().reverse().sort((a,b) => b.date.localeCompare(a.date));
+  const settled = document.createElement('details');
+  settled.open = wasOpen;
+  let settledCount = 0;
+  for (const loan of ordered) {
+    const borrower=employeeName(loan.employeeId);
+    const paid = loan.payments.filter(p=>!p.voided).reduce((total, payment) => total + payment.amount, 0);
+    const balance = loan.voided ? 0 : loan.amount - paid;
+    const card = document.createElement('article');
+    card.className = 'panel';
+    const heading = document.createElement('h3');
+    heading.textContent = borrower + ' · ' + (balance ? 'Outstanding' : 'Paid');
+    const detail = document.createElement('p');
+    detail.textContent = storeLabel(state.stores.find(store => store.id === loan.storeId)) + ' · ' + labelDate(loan.date) + ' · Lent ' + currency(loan.amount) + ' · Repaid ' + currency(paid) + ' · Outstanding ' + currency(balance);
+    detail.textContent+=' · Paid from: '+(loan.source ? sourceLabel(loan.source) : 'To be confirmed');
+    card.append(heading,detail);
+    if (loan.voided) { heading.textContent=borrower+' · Voided'; markVoid(card,loan,detail); }
+    else {
+      loanAction(card,'Edit',()=>{
+        editingLoan=loan; fillLoanEmployees(loan.employeeId); fillLoanStores(loan.storeId,loan.storeId); $('principal-amount').value=(loan.amount/100).toFixed(2);
+        $('loan-date').value=loan.date; $('loan-store').value=loan.storeId; $('source').value=loan.source || '';
+        $('cancel-edit').hidden=false; $('loan-form').querySelector('h2').textContent='Edit loan'; $('employee').focus();
+      });
+      loanAction(card,'Void loan',()=>annul(loan));
+    }
+    for (const payment of loan.payments) {
+      const line = document.createElement('p');
+      line.textContent = labelDate(payment.date) + ' · Repayment ' + currency(payment.amount);
+      card.append(line);
+      if(payment.voided) markVoid(card,payment,line);
+      else if(loan.voided) markVoid(card,loan,line);
+      else loanAction(card,'Void repayment',()=>annul(loan,payment));
+    }
+    if (balance) {
+      const form = document.createElement('form');
+      form.className = 'actions';
+      form.innerHTML = '<label class="field">Repayment date<input type="date" required></label><label class="field">Repayment or salary deduction (RD$)<input inputmode="decimal" required></label><button class="button">Record repayment</button>';
+      const employeeField=document.createElement('label');
+      employeeField.className='field';
+      employeeField.textContent='Employee';
+      const borrowerSelect=document.createElement('select');
+      borrowerSelect.add(employeeOption(state.employees.find(employee=>employee.id===loan.employeeId)));
+      employeeField.append(borrowerSelect);
+      form.prepend(employeeField);
+      const [date, amount] = form.querySelectorAll('input');
+      date.min = loan.date;
+      date.value = today();
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const cents = parseAmount(amount.value);
+        if (!(cents > 0 && cents <= balance)) {
+          $('loan-status').textContent = 'The repayment must be greater than zero and cannot exceed the outstanding balance.';
+          return;
+        }
+        saveLoans(loans.map(item => item === loan ? {...loan, payments:[...loan.payments,{date:date.value,amount:cents,employeeId:borrowerSelect.value}]} : item));
+      });
+      card.append(form);
+    }
+    if (balance > 0 && !loan.voided) {
+      list.append(card);
+    } else {
+      settled.append(card);
+      settledCount++;
+    }
+  }
+  if (settledCount) {
+    if (settledCount === loans.length) {
+      const empty = document.createElement('p');
+      empty.textContent = 'No outstanding loans.';
+      list.append(empty);
+    }
+    const summary = document.createElement('summary');
+    summary.textContent = 'Paid and voided (' + settledCount + ')';
+    settled.prepend(summary);
+    list.append(settled);
+  }
+}
+$('loan-date').value = today();
+$('nav-loans').addEventListener('click', () => setView('loans'));
+$('loan-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const employeeId = $('employee').value;
+  const amount = parseAmount($('principal-amount').value);
+  if (!state.employees?.some(employee=>employee.id===employeeId) || !(amount > 0)) {
+    $('loan-status').textContent = 'Select an employee and an amount greater than zero.';
+    return;
+  }
+  const date=$('loan-date').value, storeId=$('loan-store').value, source=$('source').value;
+  const loans=state.loans || [];
+  if(editingLoan && !loans.includes(editingLoan)) { resetLoan(); $('loan-status').textContent='The record changed. Open it again to edit it.'; return; }
+  const payments=editingLoan?.payments || [];
+  const active=payments.filter(p=>!p.voided);
+  if(active.some(p=>p.date<date) || active.reduce((n,p)=>n+p.amount,0)>amount) {
+    $('loan-status').textContent='Check the date and the amount of the active repayments.'; return;
+  }
+  const updated={...editingLoan,employeeId,amount,date,storeId,source,payments:payments.map(payment=>({...payment,employeeId}))};
+  if(await saveLoans(editingLoan?loans.map(l=>l===editingLoan?updated:l):[...loans,updated])) resetLoan();
+});
+function settingsFor(data) {
+  const makeCatalog=(defaults,kind)=>[...new Set([...defaults,...data.closings.flatMap(close=>close[kind].map(line=>line.label))])]
+    .map((name,index)=>({id:kind+'-'+(index+1),name,active:true}));
+  return {
+    businessName:'',
+    categories:makeCatalog(['Salaries','Insurance','Other'],'expenses'),
+    accounts:makeCatalog(accounts,'transfers')
+  };
+}
+
+function migrateConfiguration(data) {
+  if (data.settings) return data;
+  const settings=settingsFor(data);
+  const ids=catalog=>new Map(catalog.map(item=>[item.name,item.id]));
+  const categoryIds=ids(settings.categories), accountIds=ids(settings.accounts);
+  const link=(lines,ids)=>lines.map(line=>({...line,itemId:ids.get(line.label)}));
+  return {...data,settings,reviewHistory:[],closings:data.closings.map(close=>({...close,
+    expenses:link(close.expenses,categoryIds),transfers:link(close.transfers,accountIds)}))};
+}
+
+function entryCatalog(kind) {
+  return (state.settings || settingsFor(state))[kind==='expenses'?'categories':'accounts'];
+}
+
+function renderSettings() {
+  $('business-name').value=configuredBusinessName();
+  const kind=$('config-kind').value;
+  const current=$('config-item').value;
+  const catalog=kind==='stores'?state.stores:state.settings[kind];
+  const select=$('config-item');
+  select.replaceChildren(new Option('New',''),...catalog.map(item=>new Option(
+    item.name+(kind==='stores'?' · '+item.province:'')+(item.active===false?' (archived)':''),item.id)));
+  select.value=catalog.some(item=>item.id===current)?current:'';
+  loadConfigItem();
+}
+
+function loadConfigItem() {
+  const kind=$('config-kind').value;
+  const catalog=kind==='stores'?state.stores:state.settings[kind];
+  const item=catalog.find(item=>item.id===$('config-item').value);
+  $('config-name').value=item?.name || '';
+  $('config-province').value=item?.province || '';
+  $('config-province-field').hidden=kind!=='stores';
+  $('config-province').required=kind==='stores';
+  $('config-active').checked=item?.active!==false;
+  $('config-active').disabled=kind==='categories' && item?.id==='expenses-1';
+}
+
+$('nav-config').onclick=()=>setView('config');
+$('config-kind').onchange=()=>{$('config-item').value='';renderSettings();};
+$('config-item').onchange=loadConfigItem;
+$('business-form').onsubmit=async event=>{
+  event.preventDefault();
+  const businessName=$('business-name').value.trim();
+  if (!businessName) return;
+  const saved=await saveState({...state,settings:{...state.settings,businessName}});
+  $('business-status').textContent=saved?'Name saved.':'Could not save.';
+};
+$('config-editor').onsubmit=async event=>{
+  event.preventDefault();
+  const kind=$('config-kind').value;
+  const catalog=kind==='stores'?state.stores:state.settings[kind];
+  const id=$('config-item').value;
+  const current=catalog.find(item=>item.id===id);
+  const name=$('config-name').value.trim();
+  const province=$('config-province').value.trim();
+  const active=$('config-active').checked;
+  const status=$('config-status');
+  const protectedCategory=kind==='categories' && current?.id==='expenses-1';
+  if (!name || kind==='stores' && !province || protectedCategory && !active) {
+    status.textContent='Complete the details. Salaries must stay active.';
+    return;
+  }
+  if (kind==='categories' && id!=='expenses-1' && employeeKey(name)==='salaries') {
+    status.textContent='Salaries is reserved for the payroll category.';
+    return;
+  }
+  if (catalog.some(item=>item.id!==id && employeeKey(item.name)===employeeKey(name)
+      && (kind!=='stores' || employeeKey(item.province)===employeeKey(province)))) {
+    status.textContent='A record with that name already exists.';
+    return;
+  }
+  const item={...current,id:current?.id || crypto.randomUUID(),name,active};
+  if (kind==='stores') item.province=province;
+  const items=current?catalog.map(old=>old===current?item:old):[...catalog,item];
+  const updated=kind==='stores'?{...state,stores:items}:{...state,settings:{...state.settings,[kind]:items}};
+  const saved=await saveState(updated);
+  status.textContent=saved?'Settings saved.':'Could not save.';
+  if (saved) {
+    fillStoreMenus($('store').value);
+    renderSettings();
+    $('config-item').value=item.id;
+    loadConfigItem();
+  }
+};
+
+function fillCloseStores(storeId, historical = false) {
+  const choices=state.stores.filter(store=>store.active!==false || historical && store.id===storeId);
+  $('store').replaceChildren(...choices.map(store=>new Option(storeLabel(store),store.id)));
+  $('store').value=choices.some(store=>store.id===storeId)?storeId:choices[0]?.id || '';
+}
+
+function displayReviewFlag() {
+  const button=$('review-toggle');
+  button.hidden=!original;
+  button.textContent=original?.reviewNote?'Resolve flag':'Flag for review';
+  $('close-review-note').textContent=original?.reviewNote || '';
+}
+$('review-toggle').onclick=async ()=>{
+  const close=state.closings.find(record=>sameClosing(record,original));
+  if (!close || busy) return;
+  const resolving=Boolean(close.reviewNote);
+  if (resolving && !confirm('Resolve the flag on this closing?')) return;
+  const note=resolving?close.reviewNote:prompt('Note for review (maximum 200 characters):')?.trim();
+  if (!note || note.length>200) {
+    feedback('Write a note of up to 200 characters.',true);
+    return;
+  }
+  const changed={...close};
+  if (resolving) delete changed.reviewNote;
+  else changed.reviewNote=note;
+  const entry={storeId:close.storeId,date:close.date,note,action:resolving?'resolved':'flagged',at:new Date().toISOString()};
+  const saved=await saveState({...state,closings:state.closings.map(record=>record===close?changed:record),
+    reviewHistory:[...state.reviewHistory,entry]});
+  if (saved && sameClosing(close,original)) {
+    original=changed;
+    displayReviewFlag();
+  }
+  feedback(saved?'Flag updated.':'Could not save the flag.',!saved);
+};
+$('history-flagged').onchange=renderHistory;
+
+fillStoreMenus();
+openRecord(state.closings.find(record => sameClosing(record, { date:today(), storeId:principal.id })) ?? null);
+const reportMonthFormatter = new Intl.DateTimeFormat('en-US', {month:'long',year:'numeric', timeZone:'UTC'});
+const reportGeneratedFormatter = new Intl.DateTimeFormat('en-US', {dateStyle:'long',timeStyle:'short'});
+function openMonthlyReport() {
+  const previous = new Date();
+  previous.setDate(1);
+  previous.setMonth(previous.getMonth()-1);
+  const store = $('report-store');
+  store.replaceChildren(new Option('All stores',''));
+  for (const location of state.stores) store.add(new Option(storeLabel(location), location.id));
+  store.value = $('store').value || principal.id;
+  $('report-month').value = previous.getFullYear()+'-'+String(previous.getMonth()+1).padStart(2,'0');
+  renderMonthlyReport();
+}
+
+function renderMonthlyReport() {
+  const sheet = $('report-sheet');
+  const month = $('report-month').value;
+  const selected = $('report-store').value;
+  const monthPrefix=month+'-';
+  const stores = state.stores.filter(store => selected ? selected===store.id :
+    store.active!==false || state.closings.some(close=>close.storeId===store.id && close.date.startsWith(monthPrefix)));
+  sheet.replaceChildren();
+  $('report-print').disabled = !ready || !month || Boolean(selected && !stores.length);
+  function element(parent, tag, content) {
+    const node = document.createElement(tag);
+    node.textContent = content;
+    parent.append(node);
+    return node;
+  }
+  if (!ready || !month || Boolean(selected && !stores.length)) {
+    element(sheet,'h1','Monthly Report').id = 'report-title';
+    element(sheet,'p',ready ? 'Select a store and a month.' : 'Open your data to generate the report.');
+    return;
+  }
+  const first = month+'-01';
+  const [year, number] = month.split('-').map(Number);
+  const dayCount = new Date(Date.UTC(year,number,0)).getUTCDate();
+  const last = month+'-'+dayCount;
+  const inMonth = date => date >= first && date <= last;
+  const all = !selected;
+  const period = reportMonthFormatter.format(new Date(first+'T00:00:00Z')).replace(/^./, letter => letter.toUpperCase());
+  if (edition==='demo') element(sheet,'p','FICTIONAL DATA').className='report-edition';
+  element(sheet,'h1',businessName()+' · Monthly Report').id = 'report-title';
+  const location = store => store.name+' · Province: '+store.province;
+  element(sheet,'p',all ? 'All stores' : location(stores[0]));
+  element(sheet,'p',period+' · Generated on '+reportGeneratedFormatter.format(new Date()));
+
+  function section(title, pageBreak = false) {
+    const area = element(sheet,'section','');
+    if (pageBreak) area.className = 'report-break';
+    element(area,'h2',title);
+    return area;
+  }
+  const money = cents => ({cents});
+  function table(parent, id, headers, rows) {
+    const wrapper = element(parent,'div','');
+    wrapper.className = 'tableWrap';
+    const node = element(wrapper,'table','');
+    node.id = 'report-'+id;
+    const heading = node.createTHead().insertRow();
+    const moneyHeaders=new Set(['Amount','Sales','Expenses','Transfers','Employee loans (Cash)',
+      'Calculated cash','Deposits','Difference','Cash','Deposit','Outstanding balance']);
+    for (const title of headers) {
+      const header=element(heading,'th',title);
+      header.scope='col';
+      if (moneyHeaders.has(title)) header.className='report-money';
+    }
+    const body = node.createTBody();
+    for (const values of rows) {
+      const row = body.insertRow();
+      if (values.voided) row.dataset.voided='true';
+      for (const value of values) {
+        const cell = row.insertCell();
+        if (typeof value === 'object' && value !== null) {
+          cell.textContent = currency(value.cents);
+          cell.className = 'report-money';
+        } else {
+          cell.textContent = value ?? '—';
+        }
+        if (values.voided && cell.cellIndex < values.length-1) {
+          const strike = document.createElement('s');
+          strike.textContent=cell.textContent;
+          cell.replaceChildren(strike);
+        }
+      }
+    }
+    if (!rows.length) element(parent,'p','No activity in this period.');
+  }
+  const storeIds = new Set((all?state.stores:stores).map(store => store.id));
+  const closes = state.closings.filter(record => storeIds.has(record.storeId) && inMonth(record.date));
+  const loans = (state.loans || []).filter(loan => storeIds.has(loan.storeId));
+  const active = loans.filter(loan => !loan.voided);
+  const issued = active.filter(loan => inMonth(loan.date));
+  const sum = (rows, value) => rows.reduce((total, row) => total + value(row), 0);
+  function summary(records, issues) {
+    const sales = sum(records,r=>r.sales);
+    const expenses = sum(records,r=>totals(r).expenses);
+    const transfers = sum(records,r=>totals(r).transfers);
+    const cashLoans = sum(issues.filter(loan=>loan.source==='Caja'),loan=>loan.amount);
+    const cash = sales-expenses-transfers-cashLoans;
+    const deposits = sum(records,r=>r.deposit ?? 0);
+    return [sales,expenses,transfers,cashLoans,cash,deposits,deposits-cash];
+  }
+  const measures = ['Sales','Expenses','Transfers','Employee loans (Cash)','Calculated cash','Deposits','Difference'];
+  const overall = section('Consolidated summary');
+  table(overall,'stores',['Store',...measures],stores.map(store=>[
+    location(store),...summary(closes.filter(r=>r.storeId===store.id),issued.filter(l=>l.storeId===store.id)).map(money)
+  ]));
+  if (all) table(overall,'totals',['Item','Amount'],summary(closes,issued).map((value,i)=>[measures[i],money(value)]));
+  element(overall,'p','Difference = recorded deposits minus calculated cash. Cash loans are included in the month even if the day has no closing.');
+  if (!closes.length) element(overall,'p','No closings recorded in this period.');
+
+  function grouped(key) {
+    const entries=new Map();
+    for (const record of closes) {
+      for (const item of record[key]) {
+        if (!entries.has(item.itemId)) entries.set(item.itemId,{cents:0,labels:new Set()});
+        const group=entries.get(item.itemId);
+        group.cents+=item.cents;
+        group.labels.add(item.label);
+      }
+    }
+    return entryCatalog(key).filter(item=>item.active || entries.has(item.id)).map(item=>{
+      const group=entries.get(item.id);
+      const aliases=key==='transfers' && group ? [...group.labels].filter(label=>label!==item.name) : [];
+      const label=aliases.length ? item.name+' (recorded as '+aliases.join(', ')+')'
+        : item.id==='expenses-1' && item.name!=='Salaries' ? item.name+' (Salaries)' : item.name;
+      return [label,money(group?.cents ?? 0)];
+    });
+  }
+  const detail = section('Expenses and transfers');
+  const columns = element(detail,'div','');
+  columns.className = 'report-detail-columns';
+  const expensesDetail = element(columns,'div','');
+  element(expensesDetail,'h3','Expenses by category');
+  table(expensesDetail,'expenses',['Category','Amount'],grouped('expenses'));
+  const transfersDetail = element(columns,'div','');
+  element(transfersDetail,'h3','Transfers by account');
+  table(transfersDetail,'transfers',['Receiving account','Amount'],grouped('transfers'));
+
+  const flagged=closes.filter(close=>close.reviewNote).sort((a,b)=>a.date.localeCompare(b.date));
+  if (flagged.length) {
+    const review=section('Closings flagged for review');
+    table(review,'flags',['Date','Store','Note'],flagged.map(close=>[close.date,
+      stores.find(store=>store.id===close.storeId).name,close.reviewNote]));
+  }
+  const lending = section('Employee loans');
+  const name = id => state.stores.find(store=>store.id===id).name;
+  function movement(values, annulment, prefix='Voided') {
+    values.push(annulment ? prefix+' · '+labelDate(annulment.date)+' · '+annulment.reason : '');
+    values.voided=Boolean(annulment);
+    return values;
+  }
+  element(lending,'h3','Loans issued in the month');
+  table(lending,'issued',['Date','Store','Employee','Paid from','Amount','Status'],loans
+    .filter(loan=>inMonth(loan.date)).map(loan=>movement([
+      loan.date,name(loan.storeId),employeeName(loan.employeeId),loan.source ? sourceLabel(loan.source) : 'To be confirmed',money(loan.amount)
+    ],loan.voided)));
+  element(lending,'h3','Repayments recorded in the month');
+  table(lending,'repayments',['Date','Store','Employee','Amount','Status'],loans.flatMap(loan=>loan.payments
+    .filter(payment=>inMonth(payment.date))
+    .map(payment=>movement([payment.date,name(loan.storeId),employeeName(payment.employeeId),money(payment.amount)],
+      payment.voided || loan.voided,payment.voided ? 'Voided' : 'Voided with loan'))));
+  element(lending,'h3','Outstanding balance by employee as of '+labelDate(last));
+  const balances = new Map();
+  for (const loan of active.filter(loan=>loan.date<=last)) {
+    const paid = sum(loan.payments.filter(payment=>!payment.voided && payment.date<=last),payment=>payment.amount);
+    balances.set(loan.employeeId,(balances.get(loan.employeeId) ?? 0)+loan.amount-paid);
+  }
+  table(lending,'balances',['Employee','Outstanding balance'],Array.from(balances,([id,balance])=>[employeeName(id),money(balance)]));
+  for (const [index,store] of stores.entries()) {
+    const daily = section('Daily closings · '+location(store),true);
+    const records = new Map(closes.filter(record=>record.storeId===store.id).map(r=>[r.date,r]));
+    const rows = [];
+    for (let day=1; day<=dayCount; day++) {
+      const date = month+'-'+String(day).padStart(2,'0');
+      const record = records.get(date);
+      if (!record) {
+        rows.push([date,'No closing',null,null,null,null,null,null]);
+        continue;
+      }
+      const result = totals(record);
+      const noSale = !record.inactive && record.sales===0;
+      rows.push([date,record.invoice || (record.inactive ? 'No activity' : noSale ? 'No sales' : null),
+        ...[record.sales,result.expenses,result.transfers,result.cash,record.deposit,result.difference]
+          .map(value=>value===null ? null : money(value))]);
+    }
+    table(daily,'daily-'+index,['Date','Invoice','Sales','Expenses','Transfers','Cash','Deposit','Difference'],rows);
+  }
+  element(sheet,'footer',releaseFooter()).className='report-footer';
+}
+$('nav-report').onclick = () => setView('report');
+$('report-store').onchange = $('report-month').onchange = renderMonthlyReport;
+$('report-print').onclick = () => {
+  renderMonthlyReport();
+  if (!$('report-print').disabled) window.print();
+};
+function backupText(data) {
+  return JSON.stringify({format:'tachyonware-caja',appVersion:releaseVersion,edition,version:data.settings?3:data.employees?2:1,data:{...data,loans:data.loans || []}},null,2);
+}
+function readBackup(text) {
+  const file = JSON.parse(text);
+  function check(ok) { if (!ok) throw new Error('Invalid backup'); }
+  const amount = n => Number.isSafeInteger(n) && n >= 0;
+  const string = s => typeof s === 'string';
+  const date = s => string(s) && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
+  check(file?.format === 'tachyonware-caja' && [1,2,3].includes(file.version));
+  const data = file.data;
+  check(Array.isArray(data?.stores) && Array.isArray(data.closings) && Array.isArray(data.loans));
+  const stores = new Set();
+  for (const s of data.stores) {
+    check(string(s.id) && s.id && string(s.name) && s.name.trim() && string(s.province) && !stores.has(s.id));
+    stores.add(s.id);
+  }
+  check(stores.has(principal.id));
+  const days = new Set();
+  for (const c of data.closings) {
+    const key = JSON.stringify([c.storeId,c.date]);
+    check(stores.has(c.storeId) && date(c.date) && !days.has(key) && amount(c.sales) && (c.deposit === null || amount(c.deposit))
+      && typeof c.inactive === 'boolean' && [c.invoice,c.wholesale,c.notes].every(string));
+    days.add(key);
+    for (const lines of [c.expenses,c.transfers]) check(Array.isArray(lines) && lines.every(l => string(l.label) && amount(l.cents)));
+  }
+  if (file.version===3) {
+    const settings=data.settings;
+    check(settings && (settings.businessName==null || string(settings.businessName)) && Array.isArray(data.reviewHistory));
+    function catalogIds(items) {
+      check(Array.isArray(items));
+      const ids=new Set();
+      for (const item of items) {
+        check(string(item.id) && item.id && !ids.has(item.id) && string(item.name) && typeof item.active==='boolean');
+        ids.add(item.id);
+      }
+      return ids;
+    }
+    const categories=catalogIds(settings.categories), accounts=catalogIds(settings.accounts);
+    check(settings.categories.some(item=>item.id==='expenses-1' && item.active));
+    check(data.stores.every(store=>store.active===undefined || typeof store.active==='boolean'));
+    for (const close of data.closings) {
+      check(close.expenses.every(line=>categories.has(line.itemId)) && close.transfers.every(line=>accounts.has(line.itemId)));
+      check(close.reviewNote===undefined || string(close.reviewNote) && close.reviewNote.trim() && close.reviewNote.length<=200);
+    }
+    for (const entry of data.reviewHistory) {
+      check(stores.has(entry.storeId) && date(entry.date) && string(entry.at) && Number.isFinite(Date.parse(entry.at))
+        && string(entry.note) && entry.note.trim() && entry.note.length<=200 && ['flagged','resolved'].includes(entry.action));
+    }
+  } else check(data.settings===undefined);
+  const employeeIds=new Set();
+  if (file.version>=2) {
+    check(Array.isArray(data.employees) && Array.isArray(data.employeeHistory));
+    for (const employee of data.employees) {
+      check(string(employee.id) && employee.id && !employeeIds.has(employee.id) && stores.has(employee.storeId)
+        && string(employee.name) && employee.name.trim() && typeof employee.active==='boolean'
+        && string(employee.cedula) && string(employee.notes)
+        && (employee.aliases===undefined || Array.isArray(employee.aliases) && employee.aliases.every(string)));
+      employeeIds.add(employee.id);
+    }
+    for (const entry of data.employeeHistory) {
+      check(employeeIds.has(entry.fromId) && employeeIds.has(entry.intoId)
+        && string(entry.fromName) && string(entry.intoName) && string(entry.at) && Number.isFinite(Date.parse(entry.at)));
+    }
+  } else check(data.employees===undefined);
+  for (const loan of data.loans) {
+    check(stores.has(loan.storeId) && (file.version>=2?employeeIds.has(loan.employeeId):string(loan.employee) && loan.employee.trim()) && date(loan.date) && amount(loan.amount) && loan.amount > 0 && Array.isArray(loan.payments));
+    const validVoid=v=>v===undefined || (v && date(v.date) && string(v.reason) && v.reason.trim());
+    check(validVoid(loan.voided) && (loan.source===undefined || ['Caja','Banco'].includes(loan.source)));
+    let balance = loan.amount;
+    for (const p of loan.payments) {
+      check((file.version===1 || p.employeeId===loan.employeeId) && date(p.date) && validVoid(p.voided) && amount(p.amount) && p.amount > 0 && (p.voided || (p.date >= loan.date && p.amount <= balance)));
+      if(!p.voided) balance -= p.amount;
+    }
+  }
+  return data;
+}
+const demoWarning='This backup comes from a demonstration version and may contain fictional data.';
+function backupIsDemo(text) {
+  const file=JSON.parse(text);
+  return file.edition==='demo' || !file.appVersion;
+}
+let pendingRestore = null;
+let pendingDemoRestore=false;
+$('backups').onclick = () => {
+  pendingRestore = null;
+  $('restore').hidden = true;
+  $('restore-file').value = '';
+  $('restore-status').textContent = '';
+  $('backup-dialog').showModal();
+};
+$('dismiss').onclick = () => $('backup-dialog').close();
+$('download').onclick = async () => {
+  const text=backupText(state); readBackup(text); await markBackup(text);
+};
+$('restore-file').onchange = async event => {
+  const input = event.target;
+  const file = input.files[0];
+  pendingRestore = null;
+  $('restore').hidden = true;
+  $('restore-status').textContent = '';
+  if (!file) return;
+  try {
+    const text=await file.text();
+    const data = readBackup(text);
+    if (input.files[0] !== file) return;
+    pendingRestore = data;
+    pendingDemoRestore=edition==='client' && backupIsDemo(text);
+    $('restore-status').textContent = (pendingDemoRestore?demoWarning+' ':'')+data.stores.length + ' store(s), ' + data.closings.length + ' closing(s), ' + data.loans.length + ' loan(s). Confirming will replace all current records.';
+    $('restore').hidden = false;
+  } catch {
+    if (input.files[0] === file) $('restore-status').textContent = 'Invalid file or incompatible version.';
+  }
+};
+$('restore').onclick = async () => {
+  if (!pendingRestore) return;
+  if (pendingDemoRestore && !confirm(demoWarning+'\n\nReplace the current records with this backup?')) return;
+  if (!await saveState(pendingRestore,true)) {
+    $('restore-status').textContent = 'Could not save the backup in this browser.';
+    return;
+  }
+  pendingRestore = null;
+  $('restore').hidden = true;
+  $('restore-file').value = '';
+  $('history-store').value = $('loan-store').value = '';
+  fillStoreMenus();
+  openRecord(state.closings.find(c => c.storeId === principal.id && c.date === today()) || null);
+  $('restore-status').textContent = 'Backup restored.';
+};
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && initialized) displayDurability();
+});
+function collectDay(storeId,date) {
+  const matches=record=>sameClosing(record,{storeId,date});
+  const close=state.closings.find(matches);
+  const issued=state.loans.filter(matches);
+  const repayments=state.loans.filter(loan=>loan.storeId===storeId && !matches(loan))
+    .flatMap(loan=>loan.payments.filter(payment=>payment.date===date));
+  const flags=state.reviewHistory.filter(matches);
+  return {close,issued,repayments,flags,hasRecords:Boolean(close || issued.length || repayments.length || flags.length)};
+}
+
+function renderDeleteDay() {
+  const summary=$('delete-day-summary');
+  summary.replaceChildren();
+  $('delete-day-error').hidden=true;
+  const storeId=$('delete-day-store').value;
+  const date=$('delete-day-date').value;
+  const day=ready && storeId && date ? collectDay(storeId,date) : null;
+  $('delete-day-submit').disabled=!day?.hasRecords || busy;
+  function line(parent,tag,text) {
+    const node=document.createElement(tag);
+    node.textContent=text;
+    parent.append(node);
+    return node;
+  }
+  if (!day?.hasRecords) {
+    line(summary,'p',day?'There is no closing or activity to delete for this store and date.':'Select the store and the date.');
+    return;
+  }
+  const sumAmounts=entries=>entries.reduce((sum,entry)=>sum+entry.amount,0);
+  const {close,issued,repayments,flags}=day;
+  if (close) {
+    const amounts=totals(close);
+    const deposit=close.deposit===null?'not recorded':currency(close.deposit);
+    line(summary,'p','1 closing · Sales '+currency(close.sales)+' · Expenses '+currency(amounts.expenses)
+      +' · Transfers '+currency(amounts.transfers)+' · Deposit '+deposit
+      +' · Cash loans deducted from cash '+currency(amounts.cashLoans));
+  } else line(summary,'p','0 closings');
+  const wages=close?.expenses.filter(expense=>expense.itemId==='expenses-1') || [];
+  line(summary,'p','Salaries: '+wages.length+' item(s) · '+currency(wages.reduce((sum,expense)=>sum+expense.cents,0)));
+  const cash=sumAmounts(issued.filter(loan=>loan.source==='Caja'));
+  const bank=sumAmounts(issued.filter(loan=>loan.source==='Banco'));
+  const total=sumAmounts(issued);
+  line(summary,'p','Loans issued: '+issued.length+' · '+currency(total)+' · Cash '+currency(cash)
+    +' · Bank '+currency(bank)+(cash+bank===total?'':' · No source '+currency(total-cash-bank)));
+  line(summary,'p','Repayments on that day for loans from other days: '+repayments.length+' · '+currency(sumAmounts(repayments)));
+  line(summary,'p','Flag history: '+flags.length+' record(s)');
+  if (!issued.length) return;
+  const list=line(summary,'ul','');
+  for (const loan of issued) {
+    const item=line(list,'li',employeeName(loan.employeeId)+' · '+currency(loan.amount)
+      +(loan.voided?' · Voided on '+loan.voided.date:'')+' · Linked repayments: '+loan.payments.length);
+    if (!loan.payments.length) continue;
+    const payments=line(item,'ul','');
+    for (const payment of loan.payments) {
+      line(payments,'li',payment.date+' · '+currency(payment.amount)
+        +(payment.voided?' · Voided on '+payment.voided.date:'')
+        +(payment.date>date?' · Later activity':''));
+    }
+  }
+  if (issued.some(loan=>loan.voided?.date>date || loan.payments.some(p=>p.date>date || p.voided?.date>date))) {
+    line(summary,'p','Note: later repayments and voids linked to these loans will also be deleted.').className='delete-day-warning';
+  }
+  line(summary,'p','A later manual deduction in Salaries for these loans cannot be detected automatically.');
+}
+
+$('history-delete-day').onclick=()=>{
+  if (!ready || busy) return;
+  const filter=$('history-store').value || $('store').value;
+  const select=$('delete-day-store');
+  select.replaceChildren(...state.stores.map(store=>new Option(storeLabel(store),store.id)));
+  if (state.stores.some(store=>store.id===filter)) select.value=filter;
+  $('delete-day-date').value=original?.date || '';
+  renderDeleteDay();
+  $('delete-day-dialog').showModal();
+};
+$('delete-day-store').onchange=$('delete-day-date').oninput=renderDeleteDay;
+$('delete-day-cancel').onclick=()=>{if (!busy) $('delete-day-dialog').close();};
+$('delete-day-dialog').oncancel=event=>{if (busy) event.preventDefault();};
+$('delete-day-form').onsubmit=event=>event.preventDefault();
+$('delete-day-submit').onclick=async ()=>{
+  if (!ready || busy) return;
+  const storeId=$('delete-day-store').value;
+  const date=$('delete-day-date').value;
+  if (!storeId || !date || !collectDay(storeId,date).hasRecords) return;
+  const error=$('delete-day-error');
+  const matches=record=>sameClosing(record,{storeId,date});
+  const remainingLoans=state.loans.filter(loan=>!matches(loan)).map(loan=>{
+    if (loan.storeId!==storeId || !loan.payments.some(payment=>payment.date===date)) return loan;
+    return {...loan,payments:loan.payments.filter(payment=>payment.date!==date)};
+  });
+  const updated={...state,closings:state.closings.filter(close=>!matches(close)),loans:remainingLoans,
+    reviewHistory:state.reviewHistory.filter(flag=>!matches(flag))};
+  const safeStore=storeId.replace(/[^a-zA-Z0-9_-]/g,'-').slice(0,80);
+  const filename='cash-control-backup-before-delete-'+date+'-'+safeStore+'-'+today()+'.json';
+  let backupRequested=false;
+  const saved=await saveState(updated,false,()=>{
+    const text=backupText(state);
+    readBackup(text);
+    downloadBackup(text,filename);
+    backupRequested=true;
+  });
+  if (!saved) {
+    error.textContent=backupRequested?'Could not save the deletion. Check the data file.':
+      'The day was not deleted. Check the data file and that Chrome allows the backup to be prepared.';
+    error.hidden=false;
+    return;
+  }
+  $('delete-day-dialog').close();
+  $('delete-day-summary').replaceChildren();
+  if (original && matches(original)) {
+    openRecord(null);
+    setView('history');
+  }
+  if (editingLoan && !state.loans.includes(editingLoan)) resetLoan();
+  renderHistory();
+  renderLoans();
+  updatePreviousInvoice();
+  if (!$('report-view').hidden) renderMonthlyReport();
+  $('delete-day-status').textContent='Day deleted. To undo it, restore '+filename
+    +' from Backups. Look for the file in Downloads.';
+};
+startup();
+</script>
+</body>
+</html>
